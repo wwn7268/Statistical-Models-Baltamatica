@@ -1,3 +1,2 @@
-# Preserve exact byte-for-byte line endings across Windows/macOS/Linux
-# so SHA256SUMS.txt and MANIFEST.tsv verify identically after git clone.
+# Preserve repository file line endings across platforms
 * -text

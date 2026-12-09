@@ -1,6 +1,6 @@
 编号	目录	核心内容	入口文件	对应论文内容	状态
 S1	S1_code	C-BEX源码、构建脚本、冒烟测试与Windows x64二进制	S1_code/README.md	第5节、表4与附录A	完整
-S2	S2_2025C_Q1	C题官方来源核验、清洗、去标识化数据、混合模型、分组CV与核验结果	S2_2025C_Q1/README.md	第6.1节、表5—表6、图2	完整
+S2	S2_2025C_Q1	C题官方来源说明、清洗、去标识化数据、混合模型、分组CV与核验结果	S2_2025C_Q1/README.md	第6.1节、表5—表6、图2	完整
 S3	S3_benchmarks	K-means、距离相关、Lasso与DBSCAN基准协议、原始计时、汇总与日志	S3_benchmarks/benchmark_protocol.md	第6.2—6.4节、表7、图3—图4	完整
 S4	S4_figures	图1—图4冻结源数据、统一绘图脚本与最终定稿高清矢量图（PDF/SVG/600 dpi PNG）	S4_figures/README.md	图1—图4	完整
 S5	S5_environment	操作系统、北太天元、MSVC编译器、Python、R与单线程设置记录	S5_environment/reproduction_notes.md	第6节实验环境与复现条件	完整
