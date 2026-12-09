@@ -1,0 +1,6 @@
+model	validation_scheme	prediction_scope	pooled_RMSE	pooled_MAE	pooled_R2	fold_RMSE_mean	fold_RMSE_SD	successful_folds	same_patient_information_used	leakage_fraction	interpretation
+"M1_OLS_linear"	"group_5fold_new_patients_fixed_effects"	"entirely_unseen_patients"	3.297005	2.666996	0.023138	3.281702	0.347258	5.000000	0.000000	0.000000	"Primary new-patient prediction; fixed effects only"
+"M2_OLS_interaction"	"group_5fold_new_patients_fixed_effects"	"entirely_unseen_patients"	3.291720	2.660738	0.026268	3.275988	0.351443	5.000000	0.000000	0.000000	"Primary new-patient prediction; fixed effects only"
+WB_M3_RI_WB2	"group_5fold_new_patients_fixed_effects"	"entirely_unseen_patients"	3.002397	2.344310	0.189916	2.989719	0.296941	5.000000	0.000000	0.000000	"Primary new-patient prediction; random effects set to zero"
+WB_M4_RS_WB2	"group_5fold_new_patients_fixed_effects"	"entirely_unseen_patients"	3.011381	2.358070	0.185061	2.997727	0.307001	5.000000	0.000000	0.000000	"Primary new-patient prediction; random effects set to zero"
+WB_M4_RS_WB2	"record_5fold_same_patient_BLUP"	"partly_observed_patients_information_leakage_demo"	1.953634	1.315747	0.657011	1.945149	0.203345	5.000000	1.000000	0.989216	"Educational comparison only; same-patient training outcomes inform BLUPs"

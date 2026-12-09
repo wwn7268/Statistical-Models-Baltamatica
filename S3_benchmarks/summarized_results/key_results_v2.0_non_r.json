@@ -1,0 +1,62 @@
+{
+  "kmeans": {
+    "baseline_mean_seconds": 15.130840000000001,
+    "native_mean_seconds": 21.07916,
+    "cpp_bex_mean_seconds": 1.567338,
+    "c_bex_mean_seconds": 1.0500019999999999,
+    "python_mean_seconds": 0.8623215999803506,
+    "r_mean_seconds": 0.9689999999999996,
+    "c_bex_speedup_vs_m": 14.410296361340267,
+    "max_relative_sse_difference": 0.0,
+    "min_ari": 1.0
+  },
+  "distance_correlation": {
+    "distance_correlation_n2500": 0.4652032071717809,
+    "c_bex_mean_seconds": 0.010214013999999962,
+    "python_dcor_mean_seconds": 0.0022710526664740825,
+    "python_numpy_scipy_mean_seconds": 0.12279642665525894,
+    "r_energy_mean_seconds": 0.4970000000000001,
+    "pure_python_mean_seconds": 1.2901031666551717,
+    "specialized_speedup_vs_c_bex": 4.497480023595272,
+    "c_bex_speedup_vs_pure_python": 126.30716647296317,
+    "max_absolute_numerical_difference": 4.113376306236205e-14
+  },
+  "iris": {
+    "dataset": {
+      "dataset": "Iris",
+      "source": "UCI Machine Learning Repository",
+      "source_url": "https://archive.ics.uci.edu/dataset/53/iris",
+      "download_url": "https://archive.ics.uci.edu/static/public/53/iris.zip",
+      "doi": "10.24432/C56C76",
+      "license": "CC BY 4.0",
+      "download_date": "2026-09-03",
+      "raw_file": "bezdekIris.data",
+      "instances": 150,
+      "features": 4,
+      "classes": 3,
+      "missing_values": 0,
+      "zip_sha256": "d11fe30213d36434a0879aab7cb00ce3c812eb7ba2495874438abff7b7b762e9",
+      "raw_sha256": "0fed2a99db77ec533a62dc66894d3ec6df3b58b6a8f3cf4a6b47e4086b7f97dc"
+    },
+    "n": 150,
+    "p": 4,
+    "pc1_explained_percent": 72.9624,
+    "pc2_explained_percent": 22.8508,
+    "pc1_pc2_explained_percent": 95.8132,
+    "ari_vs_species": 0.6201351808870379,
+    "silhouette_k3": 0.45994823920518635,
+    "cluster_sizes": {
+      "1": 50,
+      "2": 53,
+      "3": 47
+    },
+    "seed_pairwise_ari_mean": 0.7415711514843841,
+    "seed_pairwise_ari_median": 0.7833312761073229,
+    "seed_pairwise_ari_min": 0.4180139150255128,
+    "single_start_sse_min": 138.888,
+    "single_start_sse_median": 139.962,
+    "single_start_sse_max": 190.375,
+    "best_silhouette_k": 2,
+    "best_ari_k": 3
+  }
+}

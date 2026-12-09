@@ -1,0 +1,20 @@
+{
+  "implementation": "Python scikit-learn Lasso",
+  "mean_seconds": 0.027296230001957154,
+  "median_seconds": 0.027399250015150756,
+  "std_seconds": 0.0016931625548213768,
+  "cv_percent": 6.202917233258864,
+  "min_seconds": 0.024326699960511178,
+  "max_seconds": 0.030039199977181852,
+  "trials": 20,
+  "warmups": 5,
+  "objective": 0.8290881149532052,
+  "iterations": 7,
+  "max_abs_beta_difference_vs_bex": 7.084377529054109e-10,
+  "abs_intercept_difference_vs_bex": 2.220446049250313e-15,
+  "beta_rmse_vs_truth": 0.01697069031492207,
+  "baseline_rss_mb": 166.69921875,
+  "peak_rss_mb": 182.42578125,
+  "incremental_peak_mb": 15.7265625,
+  "sampling_interval_ms": 2
+}

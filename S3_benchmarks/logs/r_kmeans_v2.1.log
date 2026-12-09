@@ -1,0 +1,11 @@
+K-means multiscale R benchmark complete.
+R version: R version 4.5.1 (2025-06-13 ucrt) 
+Thread controls: OMP/OPENBLAS/MKL/VECLIB/NUMEXPR = 1
+  implementation      n        seconds             sse best_iterations
+ R stats::kmeans   3000 0.009600000000   6798.02094124              19
+ R stats::kmeans  30000 0.187714285714  67010.17336334              67
+ R stats::kmeans 120000 0.829000000000 267519.48564206              64
+ total_iterations        seconds_sd
+              149 0.000394405318873
+              289 0.014716366011058
+              335 0.007416198487096

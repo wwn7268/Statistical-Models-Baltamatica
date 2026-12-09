@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this supplementary package or the Baltamatica C-BEX Toolbox, please cite the accompanying article."
+type: software
+title: "Supplementary Materials for: Common Statistical Models in Mathematical Modeling — From Model Selection to Implementation"
+authors:
+  - family-names: Wang
+    given-names: Weinan
+  - family-names: Lu
+    given-names: Tiao
+  - family-names: Deng
+    given-names: Minghua
+    email: dengmh@math.pku.edu.cn
+license: MIT
+repository-code: "https://github.com/wwn7268/Statistical-Models-Baltamatica"
+preferred-citation:
+  type: article
+  title: "Common Statistical Models in Mathematical Modeling: From Model Selection to Implementation (数学建模中的常用统计模型：从模型选择到实现)"
+  authors:
+    - family-names: Wang
+      given-names: Weinan
+    - family-names: Lu
+      given-names: Tiao
+    - family-names: Deng
+      given-names: Minghua
+  journal: "Mathematical Modeling and Its Applications (数学建模及其应用)"
+  year: 2026
+  volume: 15
+  issue: 4

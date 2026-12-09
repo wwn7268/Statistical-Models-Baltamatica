@@ -1,0 +1,6 @@
+Product: Baltamatica 2025
+Version: 2025.0.0
+Platform: Windows x64
+SDK API: 3.9
+Installation path in commands: <BALTAMATICA_HOME>
+Required executables are supplied by the installed product and are not included in this archive.

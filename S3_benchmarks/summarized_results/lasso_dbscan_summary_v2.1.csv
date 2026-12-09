@@ -1,0 +1,5 @@
+﻿task,implementation,mean_seconds,std_seconds,median_seconds,trials,incremental_peak_mib,quality_metric,quality_value
+Lasso,Baltamatica C-BEX,0.058445585,0.0007921907048943787,0.058487,20,16.38671875,objective,0.8290881149532059
+Lasso,Python scikit-learn,0.027296230001957154,0.001693162554821377,0.027399250015150756,20,15.7265625,max_abs_beta_difference_vs_bex,7.084377529054109e-10
+DBSCAN,Baltamatica C-BEX,0.100694345,0.004266024658116488,0.0998668,20,1.45703125,clusters/noise,2/304
+DBSCAN,Python scikit-learn kd-tree,0.024771319996216335,0.0012220959752632654,0.024620049982331693,20,9.30078125,adjusted_rand_vs_bex,1.0

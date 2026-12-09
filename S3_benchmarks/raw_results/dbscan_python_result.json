@@ -1,0 +1,18 @@
+{
+  "implementation": "Python scikit-learn DBSCAN kd-tree",
+  "mean_seconds": 0.024771319996216335,
+  "median_seconds": 0.024620049982331693,
+  "std_seconds": 0.0012220959752632654,
+  "cv_percent": 4.933511720206807,
+  "min_seconds": 0.022675000014714897,
+  "max_seconds": 0.027503599994815886,
+  "trials": 20,
+  "warmups": 5,
+  "cluster_count": 2,
+  "noise_count": 304,
+  "adjusted_rand_vs_bex": 1.0,
+  "baseline_rss_mb": 142.34765625,
+  "peak_rss_mb": 151.6484375,
+  "incremental_peak_mb": 9.30078125,
+  "sampling_interval_ms": 2
+}

@@ -1,0 +1,5 @@
+Toolchain: Microsoft Visual Studio Build Tools 2022, version 17.14.9
+Compiler: Microsoft C/C++ Optimizing Compiler 19.44.35213 for x64
+C-BEX flags: /O2 /std:c11
+C++ BEX flags: /O2 /EHsc
+Build target: Windows x64 .bexw64

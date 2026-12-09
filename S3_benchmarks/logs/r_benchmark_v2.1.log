@@ -1,0 +1,39 @@
+=== R distance-correlation benchmark ===
+Distance-correlation multiscale R benchmark complete.
+R version: R version 4.5.1 (2025-06-13 ucrt) 
+energy version: 1.7.12 
+energy Built: R 4.5.1; x86_64-w64-mingw32; 2026-09-04 06:37:14 UTC; windows 
+Thread controls: OMP/OPENBLAS/MKL/VECLIB/NUMEXPR = 1
+         implementation    n          seconds distance_correlation
+ Pure R byte-code loops  500 0.06200000000000       0.504967805955
+ Pure R byte-code loops 1000 0.24800000000000       0.476448615003
+ Pure R byte-code loops 2500 1.51000000000000       0.465203207172
+         R energy::dcor  500 0.00879333333333       0.504967805955
+         R energy::dcor 1000 0.04846666666667       0.476448615003
+         R energy::dcor 2500 0.33200000000000       0.465203207172
+        R native matrix  500 0.01424444444444       0.504967805955
+        R native matrix 1000 0.06993333333333       0.476448615003
+        R native matrix 2500 0.43812500000000       0.465203207172
+        seconds_sd
+ 0.008881941729649
+ 0.004472135955002
+ 0.086602540378447
+ 0.000566862711186
+ 0.001597617273436
+ 0.015711688096991
+ 0.000618571666639
+ 0.004216746658379
+ 0.023442558977819
+
+=== R K-means benchmark ===
+K-means multiscale R benchmark complete.
+R version: R version 4.5.1 (2025-06-13 ucrt) 
+Thread controls: OMP/OPENBLAS/MKL/VECLIB/NUMEXPR = 1
+  implementation      n        seconds             sse best_iterations
+ R stats::kmeans   3000 0.009600000000   6798.02094124              19
+ R stats::kmeans  30000 0.187714285714  67010.17336334              67
+ R stats::kmeans 120000 0.829000000000 267519.48564206              64
+ total_iterations        seconds_sd
+              149 0.000394405318873
+              289 0.014716366011058
+              335 0.007416198487096

@@ -1,0 +1,13 @@
+item	value
+model	WB_M4_RS_WB2
+"fixed_structure"	"Week_within + Week_within2 + Week_between + BMI_c"
+"random_structure"	"correlated random intercept and Week_within slope by patient"
+"selection_fit_method"	ML
+"final_inference_fit_method"	REML
+"ML_selection_basis"	"WB2 strongly improves ML AIC/BIC; random slope has nonzero variance and large ML likelihood gain without singular covariance"
+"BMI_structure_decision"	"WB3 retained as sensitivity: BMI_within is near zero and WB3 worsens BIC, so the parsimonious single BMI_c form is retained"
+"REML_random_intercept_variance"	6.56551194656
+"REML_random_Week_within_slope_variance"	0.0665109047412
+"REML_random_covariance"	0.255356971967
+"REML_residual_variance"	1.65291531989
+"REML_ICC_at_Week_within_zero"	0.798876930306

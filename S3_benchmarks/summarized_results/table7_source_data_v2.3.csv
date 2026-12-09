@@ -1,0 +1,13 @@
+﻿experiment,implementation,scale,mean_seconds,std_seconds,numeric_or_label_check
+K-means,Baltamatica .m,120000x2,15.1308,0.8561,SSE=267519.485642; ARI=1
+K-means,Baltamatica native kmeans,120000x2,21.0792,1.1448,SSE=267519.485642; ARI=1
+K-means,C++ BEX,120000x2,1.5673,0.0334,SSE=267519.485642; ARI=1
+K-means,C-BEX,120000x2,1.05,0.0427,SSE=267519.485642; ARI=1
+K-means,Python scikit-learn,120000x2,0.8623,0.0621,SSE=267519.485642; ARI=1
+K-means,R stats::kmeans,120000x2,0.829,0.0074,SSE=267519.485642; ARI=1
+Distance correlation,Python dcor,2500x2,0.002271,0.000272,dCor=0.465203207172
+Distance correlation,C-BEX,2500x2,0.010214,0.001308,abs difference=3.55e-15
+Lasso,Baltamatica C-BEX,25000x80,0.058446,0.000792,objective=0.829088114953
+Lasso,Python scikit-learn,25000x80,0.027296,0.001693,max coefficient difference=7.08e-10
+DBSCAN,Baltamatica C-BEX,6000x2,0.100694,0.004266,2 clusters; 304 noise; ARI=1
+DBSCAN,Python scikit-learn kd-tree,6000x2,0.024771,0.001222,2 clusters; 304 noise; ARI=1

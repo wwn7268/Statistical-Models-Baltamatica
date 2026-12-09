@@ -1,0 +1,19 @@
+﻿function	task	time_complexity	auxiliary_space	output_space_note	main_outputs	known_boundary	source_path
+kmeans_bex_c	Centroid clustering	O(RTnKd)	O(n+Kd)		labels, centers, SSE, iterations	无并行与稀疏数据；初值敏感	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/01_centroid_clustering/kmeans_bex_c.c
+kmedoids_bex_c	Medoid clustering	最坏 O(Tn²d)	O(n+Kd)		labels, medoids, cost	精确簇内候选更新，不含完整的medoid交换步骤	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/01_centroid_clustering/kmedoids_bex_c.c
+fuzzy_cmeans_bex_c	Fuzzy C-means	O(TnKd)	O(nK+Kd)		centers, memberships, objective	初值、簇数与模糊指数敏感	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/01_centroid_clustering/fuzzy_cmeans_bex_c.c
+dbscan_bex_c	DBSCAN	O(n²d)	O(n)		labels, cluster count, core mask	全扫描，无KD-tree或网格索引	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/02_density_message_clustering/dbscan_bex_c.c
+affinity_propagation_bex_c	Affinity propagation	O[n²(d+log n+T)]	O(n²)		labels, exemplars, convergence	偏好和阻尼敏感，且需O(n²)存储	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/02_density_message_clustering/affinity_propagation_bex_c.c
+gmm_em_bex_c	GMM-EM	O(nK²d+TnKd)	O(nK+Kd+d)		labels, means, weights, diagonal variances	仅对角协方差，不替代完整GMM	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/03_gmm_em/gmm_em_bex_c.c
+pearson_corr_bex_c	Pearson correlation	O(n)	O(1)		correlation coefficient	原生向量函数通常已足够	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/04_correlation/pearson_corr_bex_c.c
+distance_correlation_bex_c	Distance correlation	O(n²)	O(n)		dCor, dCov and distance variances	有偏样本定义，未使用一维快速算法	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/04_correlation/distance_correlation_bex_c.c
+kendall_tau_bex_c	Kendall tau-b	O(n²)	O(1)		tau-b and pair counts	精确样本对计数，无归并加速	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/04_correlation/kendall_tau_bex_c.c
+nmf_bex_c	NMF	O{T[mnr+(m+n)r²]}	O[(m+n)r+r²]		W, H, reconstruction error	欧氏损失乘法更新，局部最优，无稀疏优化	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/05_nmf/nmf_bex_c.c
+knn_predict_bex_c	Exact KNN	O[n_tr log n_tr + n_te n_tr(d+K)]	O(n_tr+K)		labels and class scores	暴力线性扫描，无近邻索引	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/06_knn/knn_predict_bex_c.c
+lasso_cd_bex_c	Lasso coordinate descent	O(Tnp)	O(np+n+p)		coefficients, intercept, fitted values, objective	单一λ，无路径、强规则和主动集	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/07_lasso/lasso_cd_bex_c.c
+isomap_graph_bex_c	Isomap graph stage	O[n²(d+K)+n³]	O(n²+nK)	O(n²) matrix output	geodesic distances and neighbors	稠密图与线性选点Dijkstra；测地与邻接输出可达O(n²)	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/08_isomap_graph/isomap_graph_bex_c.c
+spectral_similarity_bex_c	Spectral similarity stage	O[n²(d+K)]	O(n²+nK)	O(n²) matrix output	similarity, degree and normalized Laplacian	不含特征分解和最终聚类；矩阵输出为O(n²)	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/09_spectral_similarity/spectral_similarity_bex_c.c
+kfold_indices_bex_c	K-fold indices	O(n)	O(n)		balanced one-based fold IDs	未提供分层、分组或时间约束	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/10_resampling/kfold_indices_bex_c.c
+bootstrap_indices_bex_c	Bootstrap indices	O(Bn)	O(1)	O(Bn) index output	one-based resample matrix	输出索引矩阵为O(Bn)，大n或B时占用较大	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/10_resampling/bootstrap_indices_bex_c.c
+permutation_indices_bex_c	Permutation indices	O(Bn)	O(n)	O(Bn) index output	Fisher-Yates permutations	输出排列矩阵为O(Bn)；未提供分层、区组或受限置换	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/10_resampling/permutation_indices_bex_c.c
+pearson_resampling_bex_c	Pearson resampling	O(Bn)	O(n+B)		observed r, p value and distributions	统计量固定为Pearson相关	S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/10_resampling/pearson_resampling_bex_c.c

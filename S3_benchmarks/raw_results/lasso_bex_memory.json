@@ -1,0 +1,7 @@
+{
+  "baseline_rss_mb": 84.64453125,
+  "peak_rss_mb": 101.03125,
+  "incremental_peak_mb": 16.38671875,
+  "sampling_interval_ms": 2,
+  "scope": "launcher plus recursive child processes"
+}

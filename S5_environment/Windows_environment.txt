@@ -1,0 +1,11 @@
+Operating system product: Microsoft Windows 11 Home China
+Display version: 25H2
+OS build: 26200.9168
+Kernel/platform version reported by Windows APIs: 10.0.26200
+Architecture: 64-bit
+CPU: Intel(R) Core(TM) Ultra 9 275HX
+Physical cores: 24
+Logical processors: 24
+Installed physical memory: 68111163392 bytes (63.43 GiB)
+
+Note: 10.0.26200 is the Windows NT kernel/platform number, not the Windows 10 product name.

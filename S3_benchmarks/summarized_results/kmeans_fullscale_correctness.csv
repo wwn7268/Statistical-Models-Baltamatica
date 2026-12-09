@@ -1,0 +1,7 @@
+﻿implementation,n,adjusted_rand_index_vs_c_bex,aligned_label_match_fraction,recomputed_sse,relative_sse_difference_vs_c_bex
+北太天元 .m 基线,120000,1.0,1.0,267519.4856420585,0.0
+北太天元原生 kmeans,120000,1.0,1.0,267519.4856420585,0.0
+C++ BEX,120000,1.0,1.0,267519.4856420585,0.0
+纯 C-BEX,120000,1.0,1.0,267519.4856420585,0.0
+Python scikit-learn,120000,1.0,1.0,267519.4856420585,0.0
+R stats::kmeans,120000,1.0,1.0,267519.4856420585,0.0

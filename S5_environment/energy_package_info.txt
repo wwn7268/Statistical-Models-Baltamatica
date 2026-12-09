@@ -1,0 +1,3 @@
+energy version: 1.7.12
+Built: R 4.5.1; x86_64-w64-mingw32; 2026-09-04 06:37:14 UTC; windows
+Library: project-local R 4.5.1 source build

@@ -1,0 +1,54 @@
+===== 01_centroid_clustering =====
+baltam_logger 初始化失败: 无法打开日志文件: <USERPROFILE>\AppData\Local\baltamatica\baltamatica_19512_20260904001658.log
+SMOKE_PASS 01 centroid clustering
+kmeans SSE = 0.140000000
+kmedoids cost = 0.812241749
+fuzzy C-means objective = 0.139885647
+
+===== 02_density_message_clustering =====
+baltam_logger 初始化失败: 无法打开日志文件: <USERPROFILE>\AppData\Local\baltamatica\baltamatica_66316_20260904001700.log
+SMOKE_PASS 02 density and message clustering
+DBSCAN clusters = 2
+AP exemplars = 4, iterations = 151, converged = 1
+
+===== 03_gmm_em =====
+baltam_logger 初始化失败: 无法打开日志文件: <USERPROFILE>\AppData\Local\baltamatica\baltamatica_31728_20260904001703.log
+SMOKE_PASS 03 GMM EM
+log-likelihood = 3.793879120, iterations = 4
+
+===== 04_correlation =====
+baltam_logger 初始化失败: 无法打开日志文件: <USERPROFILE>\AppData\Local\baltamatica\baltamatica_37632_20260904001705.log
+SMOKE_PASS 04 correlation
+Pearson = 1.000000000000, distance correlation = 1.000000000000, Kendall = 1.000000000000
+
+===== 05_nmf =====
+baltam_logger 初始化失败: 无法打开日志文件: <USERPROFILE>\AppData\Local\baltamatica\baltamatica_23964_20260904001707.log
+SMOKE_PASS 05 NMF
+reconstruction error = 0.000000000000, iterations = 2
+
+===== 06_knn =====
+baltam_logger 初始化失败: 无法打开日志文件: <USERPROFILE>\AppData\Local\baltamatica\baltamatica_29576_20260904001710.log
+SMOKE_PASS 06 KNN
+predictions = 10 20
+
+===== 07_lasso =====
+baltam_logger 初始化失败: 无法打开日志文件: <USERPROFILE>\AppData\Local\baltamatica\baltamatica_37820_20260904001712.log
+SMOKE_PASS 07 Lasso
+beta = 2.959294426 0.000000000, intercept = 0.020352787, objective = 0.257090726
+
+===== 08_isomap_graph =====
+baltam_logger 初始化失败: 无法打开日志文件: <USERPROFILE>\AppData\Local\baltamatica\baltamatica_76220_20260904001714.log
+SMOKE_PASS 08 ISOMAP graph
+endpoint geodesic distance = 3.000000000
+
+===== 09_spectral_similarity =====
+baltam_logger 初始化失败: 无法打开日志文件: <USERPROFILE>\AppData\Local\baltamatica\baltamatica_41588_20260904001717.log
+SMOKE_PASS 09 spectral similarity
+W symmetry error = 0.000e+00, L symmetry error = 0.000e+00
+
+===== 10_resampling =====
+baltam_logger 初始化失败: 无法打开日志文件: <USERPROFILE>\AppData\Local\baltamatica\baltamatica_56768_20260904001719.log
+SMOKE_PASS 10 resampling
+observed r = 1.000000000000, permutation p = 0.004975124
+
+All Baltamatica smoke tests passed.
