@@ -27,3 +27,19 @@ desktop.ini
 *.xlsx
 *.xls
 CUMCM2025Problems_official.zip
+
+# Local reproduction outputs and restricted intermediate data
+/reproduction_output/
+*.xlsm
+~$*
+**/01_raw_data/
+**/02_clean_data/
+**/.numba_cache*/
+**/.mplconfig*/
+**/lasso_data.csv
+**/dbscan_data.csv
+**/within_between_variables.*
+**/q1_main_draw_level.*
+*.marker
+.Rhistory
+.RData
