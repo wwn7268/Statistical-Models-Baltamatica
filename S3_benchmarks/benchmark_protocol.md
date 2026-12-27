@@ -1,33 +1,37 @@
-# Benchmark protocol
+# Benchmark protocol for Table 7 and Figures 3–4
 
-The values in manuscript v2.4.1 are the frozen v2.2.x benchmark results. This protocol documents the timed regions and repetition rules; it does not represent a new benchmark run.
+See the [reproduction instructions](README.md) for commands. Paper timings are archived observations. Repeating the computation on a different machine tests numerical agreement and produces new timings.
 
-## Common timing boundary
+## Timing and trial counts
 
-Input generation/reading, imports, BEX loading, compilation or first JIT compilation, plotting, and result writing are outside the timed region. Each formal observation times the model computation that produces the reported result. Means are arithmetic means and the reported standard deviations are sample standard deviations (`ddof=1`) over formal observations.
+Input generation and reading, imports, BEX loading, compilation or first JIT compilation, plotting, and output writing were outside the timed region. Means are arithmetic means. Standard deviations are sample standard deviations across formal observations (denominator `trials - 1`).
+
+The six K-means implementations each have 10, 7 and 5 observations at 3,000, 30,000 and 120,000 rows. Both implementations of Lasso and DBSCAN have 20 observations each. The [distance-correlation records](raw_results/distance_correlation_multiscale_all_raw.csv) contain 3–500 observations per configuration. In particular, the 5–150 range in the introductory paragraph of Section 6 does not cover every scale and implementation.
+
+| Distance correlation | n = 500 | n = 1,000 | n = 2,500 |
+|---|---:|---:|---:|
+| C-BEX | 500 | 250 | 100 |
+| Python dcor, AVL + Numba | 500 | 300 | 150 |
+| Python NumPy/SciPy | 100 | 40 | 15 |
+| Pure Python | 10 | 5 | 3 |
+| R energy | 30 | 15 | 8 |
+| R matrix operations | 30 | 15 | 8 |
+| Pure R byte-code loops | 10 | 5 | 3 |
 
 ## K-means
 
-- Seed `20260725`; four overlapping clusters in two dimensions; scales 3,000, 30,000, and 120,000.
-- Every implementation receives the same five explicit initial-center sets, `K=4`, and a maximum of 100 iterations. No implementation may draw a more favorable initialization.
-- Each method is warmed once at the 3,000-row scale. Formal trial counts at the three scales are 10, 7, and 5.
-- The custom script/C/C++ paths stop when labels no longer change. Python uses `tol=0.0`; the Baltamatica native function and R retain their implementation-specific convergence rules. Initialization and maximum iterations are fully aligned, while tolerance is only aligned as closely as the interfaces permit.
-- Correctness is checked by aligned labels, recomputed SSE, centers, iteration output where available, and ARI. At 120,000 rows all labels agree after label alignment and SSE is `267519.485642`.
-- R batch timing: one timed batch sequentially calls `stats::kmeans(..., nstart=1, algorithm="Lloyd")` for all five fixed center sets and retains the minimum-SSE fit. The batch is repeated 20, 5, and 2 times at the three scales to improve timer stability; elapsed time is divided by the batch count. Thus one reported R observation represents the complete five-start procedure, not one single-start call.
+The archived input contains four overlapping clusters in two dimensions (generation seed 20260725). Each implementation uses the same five fixed initial-center sets, K = 4 and at most 100 iterations. The driver takes the smallest SSE across the five results. The Baltamatica script loops over the starts and invokes the selected implementation once per start. The seed argument to that driver is 2026. The initial centers are supplied explicitly.
+
+Each method is warmed once at 3,000 rows. The custom script, C and C++ paths stop when labels no longer change. Python uses `tol=0.0`. The native Baltamatica and R functions retain their implementation-specific convergence rules. One R timed observation batches the full five-start Lloyd procedure 20, 5 or 2 times at each successive scale, then divides elapsed time by the batch count. For the 120,000-row input, all six partitions agree up to a permutation of labels (ARI = 1) and the recomputed SSE is 267519.485642. The [build notes](README.md) explain why the historical C++ optimization flags are uncertain.
 
 ## Distance correlation
 
-- Seed `20260725`; nonlinear paired data at 500, 1,000, and 2,500 observations.
-- Every method receives five warmups. Formal counts are stored by script and raw-result row. At 2,500 observations the C-BEX endpoint uses 100 formal observations and Python `dcor` uses 150.
-- Correctness is checked against the common distance-correlation value `0.465203207172` and absolute differences.
-- The streaming C-BEX implementation retains quadratic time but linear auxiliary space; Python `dcor` uses its specialized one-dimensional algorithm.
+Each implementation uses the same nonlinear input (generation seed 20260725) and five warmups. R batches 50/20/5 calls for energy, 30/10/2 for the native matrix method and 2/1/1 for byte-code loops at the three scales. The streaming C-BEX implementation uses quadratic time and linear auxiliary space. Python dcor uses the one-dimensional AVL algorithm.
+
+At 2,500 rows, all seven implementations yield 0.465203207172 to 12 decimals. Relative to the mean coefficient produced by Python dcor, the C-BEX absolute difference is 3.55 × 10⁻¹⁵. The maximum absolute difference across all seven methods is 4.11 × 10⁻¹⁴ (R native matrix operations). The latter is the overall maximum reported in the paper. The [Table 7 source](summarized_results/table7_source_data_v2.3.csv) lists the C-BEX-specific difference.
 
 ## Lasso and DBSCAN
 
-- Seed `20260726`; five warmups and 20 formal trials for each implementation.
-- Lasso uses 25,000 observations, 80 predictors and `lambda=0.05`; objective and coefficient differences are checked.
-- DBSCAN uses 6,000 two-dimensional observations; labels, cluster/noise counts and ARI are checked. Incremental peak RSS is sampled every 2 ms for the launcher and recursive child processes.
+The generator uses seed 20260726. Each method receives five warmups. Lasso uses 25,000 observations, 80 predictors, lambda 0.05 and a single regularization value. The comparison checks the objective and coefficient differences. DBSCAN uses 6,000 two-dimensional observations, epsilon 0.08 and 10 minimum points. It checks clusters, noise counts and ARI.
 
-## Interpretation
-
-The results apply only to the documented machine, software versions, data and parameter combinations. They compare complete matched statistical tasks, not language names in isolation.
+Both memory samplers poll at a nominal 2 ms interval after data loading. The [BEX monitor](scripts/run_bex_with_peak_memory.py) sums the launcher and recursive child processes. The [Python monitor](scripts/benchmark_dbscan_python.py) measures the current process. Incremental peak RSS is the peak minus baseline in MiB. The archived DBSCAN values are 1.46 MiB and 9.30 MiB respectively. These measurements include runtime effects and should not be interpreted as isolated algorithm memory requirements.
