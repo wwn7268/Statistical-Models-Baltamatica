@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 
-OUT_DIR = Path(__file__).resolve().parent
+OUT_DIR = Path(__file__).resolve().parents[2] / "reproduction_output" / "legacy_figures"
 
 
 def add_box(ax, x, y, w, h, title, detail, face, edge):
@@ -38,6 +38,7 @@ def add_arrow(ax, x1, y1, x2, y2, color="#6b7785", width=1.6, style="-|>"):
 
 
 def main():
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update(
         {
             "font.family": "sans-serif",
