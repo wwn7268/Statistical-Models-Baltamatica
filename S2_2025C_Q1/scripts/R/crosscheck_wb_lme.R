@@ -1,10 +1,18 @@
 options(stringsAsFactors = FALSE)
 suppressPackageStartupMessages(library(nlme))
 
-root <- normalizePath(file.path(getwd(), "..", ".."), winslash = "/")
-data_file <- file.path(root, "data", "within_between_variables.csv")
-result_dir <- file.path(root, "results")
-d <- read.csv(data_file, check.names = FALSE)
+file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+if (length(file_arg) != 1L) stop("Run this script with Rscript.")
+script_file <- normalizePath(gsub("~+~", " ", sub("^--file=", "", file_arg), fixed = TRUE), winslash = "/")
+root <- dirname(dirname(dirname(script_file)))
+data_file <- file.path(root, "deidentified_data", "analysis_draw_level_deidentified.tsv")
+result_dir <- Sys.getenv("V5_CHECK_DIR", unset = file.path(dirname(root), "reproduction_output", "crosschecks"))
+dir.create(result_dir, showWarnings = FALSE, recursive = TRUE)
+if (startsWith(paste0(normalizePath(result_dir, winslash = "/"), "/"), paste0(root, "/"))) {
+  stop("Choose an output directory outside S2_2025C_Q1.")
+}
+d <- read.delim(data_file, check.names = FALSE, fileEncoding = "UTF-8-BOM")
+stopifnot(nrow(d) == 1020L, length(unique(d$patient_id)) == 267L)
 d$patient_factor <- factor(d$patient_id)
 
 control <- lmeControl(
@@ -13,7 +21,7 @@ control <- lmeControl(
   msMaxIter = 2000,
   tolerance = 1e-9,
   msVerbose = FALSE,
-  returnObject = TRUE
+  returnObject = FALSE
 )
 fixed_formula <- Y ~ Week_within + I(Week_within^2) + Week_between + BMI_c
 
@@ -77,6 +85,9 @@ for (i in seq_along(specs)) {
   )
 }
 
+ref <- read.delim(file.path(root, "results", "final_WB_M4_REML_fixed_effects.tsv"))
+stopifnot(identical(coefficients[[4]]$term, ref$term),
+          max(abs(coefficients[[4]]$estimate - ref$estimate)) < 1e-4)
 write.table(
   do.call(rbind, statistics),
   file.path(result_dir, "r_wb_model_statistics.tsv"),
