@@ -1,6 +1,6 @@
-# 2025年C题第一问阶段A.1：纵向结构深化报告
+# 阶段 A.1 历史报告 | 2025 年 C 题第一问的纵向结构分析
 
-> 本报告只深化阶段A的统计分析。论文v2.1、Iris案例、阶段A原始数据和既有结果均未修改；没有创建v2.2，也未进入论文替换阶段。分析范围仍限于2025年全国大学生数学建模竞赛C题第一问，不作因果、临床诊断或检测时点建议。
+> 本文记录从阶段 A 的 M3、M4 发展到 WB-M3、WB-M4 的过程，保留了部分探索性比较。M2 仅在 M1 上增加孕周与 BMI 的交互项。V5 第 6.1 节图 2、表 6 及复现步骤见 [S2 复现指南](../README.md)。
 
 ## 1. 分析目标与冻结基线
 
@@ -24,7 +24,7 @@ $$
 
 这里的总体参考值采用267名孕妇各自平均孕周的非加权平均，实际为 $\bar W=16.602238$ 周。记录加权平均孕周16.663305周仅作对照，不用于 `Week_between`。这种定义使每名孕妇对总体参考值贡献相同权重，并在所有WB模型中保持一致。
 
-数值核验结果为：每名孕妇 `Week_within` 均值的最大绝对值小于 $2.7\times10^{-15}$，输出到六位小数为0。完整变量见[data/within_between_variables.tsv](data/within_between_variables.tsv)，审计值见[results/within_between_decomposition_audit.tsv](results/within_between_decomposition_audit.tsv)。
+数值核验结果为：每名孕妇 `Week_within` 均值的最大绝对值小于 $2.7\times10^{-15}$，输出到六位小数为0。分解变量见[去标识化分析表](../deidentified_data/analysis_draw_level_deidentified.tsv)，审计值见[results/within_between_decomposition_audit.tsv](../results/within_between_decomposition_audit.tsv)。
 
 ## 3. 层级方向分离
 
@@ -37,7 +37,7 @@ $$
 
 因此，同一孕妇内部较晚的抽血孕周与较高Y浓度相关，而平均检测孕周较高的孕妇之间反而呈较低平均Y。总体Pearson 0.1376把这两个方向相反的来源以及重复测量权重混在一起，所以数值较小。这里采用“within-between效应方向分离”描述，不将其机械称为辛普森悖论。
 
-![图A1：孕周关联的within-between分解](figures/figure_A1_within_between.png)
+V5 的图形见[图 2 孕周效应的个体内与个体间分解](../../S4_figures/exported_figures/图2_2025C题孕周效应个体内_个体间分解_矢量.pdf)。
 
 ## 4. BMI的层级结构
 
@@ -81,7 +81,7 @@ WB2相对WB1在两种随机结构下均大幅降低AIC/BIC，`Week_within^2`也�
 
 两个模型都重现了within为正、between为负的方向分离；within平方为正且显著，BMI方向和量级稳定。原M3使用绝对中心化孕周及其平方，0.2703的线性项同时混合了同一孕妇随访变化、不同孕妇的平均检测孕周差异以及绝对孕周二次曲线的局部斜率。WB-M4在个体平均孕周处给出的纯within斜率为0.363139，解释更明确。
 
-![图A2：WB-M3与WB-M4固定效应](figures/figure_A2_fixed_effects.png)
+WB-M3、WB-M4 的系数与标准误见[固定效应结果](../results/ML_REML_fixed_effects.tsv)。
 
 ## 7. Contextual effect
 
@@ -123,7 +123,7 @@ $$
 
 WB-M4 REML固定效应依次为：截距7.312206，`Week_within` 0.363139，`Week_within²` 0.038100，`Week_between` -0.407216，`BMI_c` -0.169778。随机截距方差6.565512，随机within斜率方差0.066511，协方差0.255357，相关0.386427，残差方差1.652915；在 `Week_within=0` 处ICC为0.798877，随机协方差矩阵最小特征值0.056493，非奇异。REML条件RMSE为1.018135，MAE为0.700717。
 
-REML AIC/BIC未用于比较不同固定结构。详细ML/REML结果见[results/ML_REML_comparison.tsv](results/ML_REML_comparison.tsv)。
+REML AIC/BIC未用于比较不同固定结构。详细ML/REML结果见[results/ML_REML_comparison.tsv](../results/ML_REML_comparison.tsv)。
 
 ## 10. Within边际效应
 
@@ -179,13 +179,13 @@ WB变量需要个体平均孕周。本次WB Group-CV把测试孕妇完整、可�
 
 逐记录5折教育性对照中，WB-M4使用同一孕妇训练记录估计BLUP，RMSE为1.953634；1020条测试记录中98.92%可借用同一孕妇信息。该值反映已部分观测孕妇的轨迹更新及信息泄漏，不是全新孕妇泛化性能。
 
-![图A3：不同统计目标对应不同模型排序](figures/figure_A3_goal_specific_comparison.png)
+逐折结果见[分组验证指标](../results/group_cv_refined_fold_metrics.tsv)。
 
 ## 14. 三平台交叉核验
 
 最终WB-M3/WB-M4在同一数据、相同变量、相同ML/REML和相同随机结构下，由北太天元2025.0.0主拟合，并用R 4.5.1 `nlme` 3.1-168及Python 3.11.15 `statsmodels` 0.14.6复核。固定效应估计容差0.0002，SE与方差分量容差0.002，logLik及ML AIC/BIC容差0.005。
 
-共60项比较全部PASS，最大跨平台差异为WB-M4 `Week_between` 的SE，约0.000838。Python随机斜率模型使用多个优化器并以ML解初始化REML后收敛到与北太天元/R相同的解。REML AIC/BIC未用于跨固定结构比较。逐项结果见[results/wb_model_crosscheck.tsv](results/wb_model_crosscheck.tsv)。
+共60项比较全部PASS，最大跨平台差异为WB-M4 `Week_between` 的SE，约0.000838。Python随机斜率模型使用多个优化器并以ML解初始化REML后收敛到与北太天元/R相同的解。REML AIC/BIC未用于跨固定结构比较。上述 60 项为阶段 A.1 的历史检查，当前可执行核验见 [S2 复现指南](../README.md)。
 
 ## 15. 分目标结论
 
@@ -198,14 +198,9 @@ WB变量需要个体平均孕周。本次WB Group-CV把测试孕妇完整、可�
 ## 16. 输出索引
 
 - [最终推断模型建议](阶段A.1_最终推断模型建议.md)
-- [模型目标矩阵](results/model_goal_matrix.tsv)
-- [固定结构比较](results/within_between_model_comparison.tsv)
-- [contextual effect](results/contextual_effect_test.tsv)
-- [随机斜率比较](results/random_slope_structure_comparison.tsv)
-- [ML/REML比较](results/ML_REML_comparison.tsv)
-- [响应变换敏感性](results/response_transform_sensitivity.tsv)
-- [异方差敏感性](results/heteroscedasticity_sensitivity.tsv)
-- [精细化Group-CV](results/group_cv_refined.tsv)
-- [三平台核验](results/wb_model_crosscheck.tsv)
-
-阶段A.1到此结束，等待人工审阅；未自动进入阶段B或论文修改。
+- [模型目标矩阵](../results/model_goal_matrix.tsv)
+- [ML/REML比较](../results/ML_REML_comparison.tsv)
+- [响应变换敏感性](../results/response_transform_sensitivity.tsv)
+- [异方差敏感性](../results/heteroscedasticity_sensitivity.tsv)
+- [精细化Group-CV](../results/group_cv_refined.tsv)
+- [表 6 固定效应及置信区间](../results/final_WB_M4_REML_fixed_effects.tsv)
