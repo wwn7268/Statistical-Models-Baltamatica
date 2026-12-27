@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import platform
 import sys
 from pathlib import Path
@@ -11,8 +12,8 @@ import statsmodels.api as sm
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_FILE = ROOT / "data" / "within_between_variables.csv"
-RESULT_DIR = ROOT / "results"
+DATA_FILE = ROOT / "deidentified_data" / "analysis_draw_level_deidentified.tsv"
+RESULT_DIR = Path(os.environ.get("V5_CHECK_DIR", ROOT.parent / "reproduction_output" / "crosschecks"))
 
 
 def fit_model(
@@ -22,8 +23,8 @@ def fit_model(
     fixed: pd.DataFrame,
     random: pd.DataFrame,
     groups: pd.Series,
-    start_params: np.ndarray | None = None,
-) -> tuple[dict[str, object], list[dict[str, object]], np.ndarray]:
+    start_params: object | None = None,
+) -> tuple[dict[str, object], list[dict[str, object]], object]:
     model = sm.MixedLM(y, fixed, groups=groups, exog_re=random)
     result = model.fit(
         reml=(fit_method == "REML"),
@@ -63,11 +64,14 @@ def fit_model(
         }
         for term in fixed.columns
     ]
-    return statistics, coefficients, np.asarray(result.params, dtype=float)
+    return statistics, coefficients, result.params_object
 
 
 def main() -> None:
-    data = pd.read_csv(DATA_FILE)
+    if RESULT_DIR.resolve().is_relative_to(ROOT):
+        raise ValueError("Choose an output directory outside S2_2025C_Q1.")
+    RESULT_DIR.mkdir(exist_ok=True, parents=True)
+    data = pd.read_csv(DATA_FILE, sep="\t")
     fixed = pd.DataFrame(
         {
             "Intercept": np.ones(len(data)),
@@ -118,6 +122,11 @@ def main() -> None:
         statistic_rows.append(reml_stats)
         coefficient_rows.extend(reml_coefs)
 
+    if not all(row["converged"] for row in statistic_rows):
+        raise RuntimeError("MixedLM did not converge.")
+    ref = pd.read_csv(ROOT / "results" / "final_WB_M4_REML_fixed_effects.tsv", sep="\t")
+    current = pd.DataFrame(reml_coefs).set_index("term").loc[ref.term]
+    np.testing.assert_allclose(current.estimate, ref.estimate, rtol=0, atol=1e-4)
     pd.DataFrame(statistic_rows).to_csv(
         RESULT_DIR / "python_wb_model_statistics.tsv", sep="\t", index=False
     )
