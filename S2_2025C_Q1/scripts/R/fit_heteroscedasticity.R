@@ -1,11 +1,18 @@
 options(stringsAsFactors = FALSE)
 suppressPackageStartupMessages(library(nlme))
 
-root <- normalizePath(file.path(getwd(), "..", ".."), winslash = "/")
-data_file <- file.path(root, "data", "within_between_variables.csv")
-result_dir <- file.path(root, "results")
-
-d <- read.csv(data_file, check.names = FALSE)
+file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+if (length(file_arg) != 1L) stop("Run this script with Rscript.")
+script_file <- normalizePath(gsub("~+~", " ", sub("^--file=", "", file_arg), fixed = TRUE), winslash = "/")
+root <- dirname(dirname(dirname(script_file)))
+data_file <- file.path(root, "deidentified_data", "analysis_draw_level_deidentified.tsv")
+result_dir <- Sys.getenv("V5_CHECK_DIR", unset = file.path(dirname(root), "reproduction_output", "crosschecks"))
+dir.create(result_dir, showWarnings = FALSE, recursive = TRUE)
+if (startsWith(paste0(normalizePath(result_dir, winslash = "/"), "/"), paste0(root, "/"))) {
+  stop("Choose an output directory outside S2_2025C_Q1.")
+}
+d <- read.delim(data_file, check.names = FALSE, fileEncoding = "UTF-8-BOM")
+stopifnot(nrow(d) == 1020L, length(unique(d$patient_id)) == 267L)
 d$patient_factor <- factor(d$patient_id)
 d$week_band <- cut(
   d$Week,
@@ -14,13 +21,17 @@ d$week_band <- cut(
   right = FALSE
 )
 
+# The original sensitivity analysis used optim. Its trial steps can trigger
+# singular-precision warnings. Use nlme's default nlminb for a fresh check,
+# or set V5_VARIANCE_OPT=optim to repeat the original optimizer.
+optimizer <- match.arg(Sys.getenv("V5_VARIANCE_OPT", "nlminb"), c("nlminb", "optim"))
 control <- lmeControl(
-  opt = "optim",
+  opt = optimizer,
   maxIter = 1000,
   msMaxIter = 2000,
   tolerance = 1e-8,
   msVerbose = FALSE,
-  returnObject = TRUE
+  returnObject = FALSE
 )
 
 fixed_formula <- Y ~ Week_within + I(Week_within^2) + Week_between + BMI_c
@@ -137,6 +148,8 @@ fits <- list(
 statistics <- do.call(rbind, lapply(fits, `[[`, "statistics"))
 fixed <- do.call(rbind, lapply(fits, `[[`, "fixed"))
 
+ref <- read.delim(file.path(root, "results", "heteroscedasticity_sensitivity.tsv"))
+stopifnot(identical(statistics$model, ref$model), max(abs(statistics$AIC - ref$AIC)) < 0.05)
 write.table(
   statistics,
   file.path(result_dir, "heteroscedasticity_sensitivity.tsv"),
@@ -155,11 +168,12 @@ write.table(
 )
 
 environment <- data.frame(
-  item = c("R", "platform", "nlme", "week_band_definition"),
+  item = c("R", "platform", "nlme", "optimizer", "week_band_definition"),
   value = c(
     R.version.string,
     R.version$platform,
     as.character(packageVersion("nlme")),
+    optimizer,
     "[-Inf,14), [14,18), [18,22), [22,Inf)"
   )
 )

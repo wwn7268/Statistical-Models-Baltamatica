@@ -1,14 +1,5 @@
-# Known engineering limitations
+# C-BEX implementation and test limits
 
-The representative tests establish compile/load usability and selected numerical behavior in the stated Windows x64 environment. They do not constitute complete release qualification.
+The [function manifest](function_manifest.tsv) maps the 18 modules in Appendix A to their C sources. Its source paths start at the repository root. [S1](../S1_code/README.md) documents the Windows toolchain, the working directory and the test commands. The [toolbox index](../S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox/README.md) links to each function group.
 
-Not comprehensively covered in the retained test set:
-
-- every empty, malformed, NaN/Inf or extreme-size input combination;
-- forced allocation-failure paths;
-- long-duration repeated load/unload behavior;
-- AddressSanitizer or an equivalent memory-safety run;
-- Linux or another SDK major version;
-- multi-threading, GPU execution, ABI drift and all downstream deployment configurations.
-
-Algorithm-specific limitations and complexity are listed in S6. Binaries should be rebuilt and retested for a changed compiler, SDK, operating system or architecture.
+The [representative test protocol](../S1_code/testing_protocol.md) covers ten groups of small-data checks in the original Windows x64 environment. The [engineering limitations](../S1_code/known_limitations.md) describe untested inputs and deployment conditions. Only the four tasks in [S3](../S3_benchmarks/README.md) have published performance comparisons.

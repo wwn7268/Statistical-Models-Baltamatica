@@ -18,7 +18,7 @@ from sklearn.metrics import adjusted_rand_score, silhouette_score
 
 BASE = Path(__file__).resolve().parent.parent
 ROOT = BASE / 'source_data'
-EXPORT = BASE / 'exported_figures'
+EXPORT = BASE.parent / "reproduction_output" / "legacy_figures"
 plt.rcParams.update(
     {
         "font.family": "sans-serif",
@@ -35,7 +35,8 @@ plt.rcParams.update(
 
 
 def save_table(frame: pd.DataFrame, filename: str) -> None:
-    frame.to_csv(ROOT / filename, index=False, encoding="utf-8-sig")
+    EXPORT.mkdir(parents=True, exist_ok=True)
+    frame.to_csv(EXPORT / filename, index=False, encoding="utf-8-sig")
 
 
 def summarize_times(frame: pd.DataFrame, value_column: str) -> pd.DataFrame:
@@ -298,6 +299,7 @@ def load_dcor_results() -> tuple[pd.DataFrame, pd.DataFrame, dict[str, float]]:
 
 
 def save_figure(fig: plt.Figure, stem: str) -> None:
+    EXPORT.mkdir(parents=True, exist_ok=True)
     fig.savefig(EXPORT / f"{stem}.png", dpi=300, bbox_inches="tight", facecolor="white")
     fig.savefig(EXPORT / f"{stem}.pdf", bbox_inches="tight", facecolor="white")
     plt.close(fig)

@@ -7,13 +7,15 @@ without refitting models or altering benchmark numbers.
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
+import warnings
 
 import matplotlib as mpl
 
 mpl.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib import patheffects
+from matplotlib import font_manager as fm, patheffects
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 from matplotlib.ticker import NullFormatter
 import pandas as pd
@@ -22,7 +24,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 S4_ROOT = HERE.parent
 SOURCE = S4_ROOT / "source_data"
-EXPORT_ROOT = S4_ROOT / "exported_figures"
+DEFAULT_OUTPUT = S4_ROOT.parent / "reproduction_output" / "figures"
 
 # Unified journal style: Times New Roman for Latin/digits + SimSun for Chinese
 JOURNAL_STYLE = {
@@ -38,13 +40,47 @@ JOURNAL_STYLE = {
     "mathtext.default": "regular",
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
-    "svg.fonttype": "none",
+    "svg.fonttype": "path",  # preserve glyphs even without local Chinese fonts
 }
 
 
-def save_figure(fig: plt.Figure, folder: str, stem: str, title: str) -> None:
-    output = EXPORT_ROOT
-    output.mkdir(parents=True, exist_ok=True)
+# Use a Chinese family for mixed MathText labels and a Latin family elsewhere.
+CJK_FAMILIES = (
+    "SimSun", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC",
+    "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei",
+    "SimHei", "PingFang SC", "Hiragino Sans GB", "WenQuanYi Zen Hei",
+    "Arial Unicode MS", "Noto Sans CJK JP", "Noto Serif CJK JP",
+)
+
+
+def configure_fonts(font_path: Path | None) -> None:
+    if font_path:
+        path = font_path.expanduser().resolve(strict=True)
+        fm.fontManager.addfont(path)
+        families = [fm.FontProperties(fname=path).get_name()]
+    else:
+        families = CJK_FAMILIES
+    installed = {entry.name for entry in fm.fontManager.ttflist}
+    latin = "Times New Roman" if "Times New Roman" in installed else "STIXGeneral"
+    for family in families:
+        if family not in installed:
+            continue
+        try:
+            path = fm.findfont(fm.FontProperties(family=[family]), fallback_to_default=False)
+            face = fm.get_font(path)
+        except (OSError, ValueError, RuntimeError):
+            continue
+        if all(face.get_char_index(ord(c)) for c in "孕周浓度统计模型组间维（），"):
+            JOURNAL_STYLE["font.family"] = [latin, family]
+            print(f"Fonts: {latin}, {family}")
+            return
+    raise ValueError(
+        "未找到能显示图中文字的字体。请安装思源宋体或 Noto Sans CJK SC，"
+        "或使用 --font 指定中文字体文件。"
+    )
+
+
+def save_figure(fig: plt.Figure, output: Path, stem: str, title: str) -> None:
     metadata = {
         "Title": title,
         "Creator": "generate_revised_figures.py",
@@ -74,7 +110,7 @@ def save_figure(fig: plt.Figure, folder: str, stem: str, title: str) -> None:
     plt.close(fig)
 
 
-def draw_figure1() -> None:
+def draw_figure1(output: Path) -> None:
     """Figure 1: Model selection & Baltamatica implementation framework (large legible text)."""
     with mpl.rc_context(JOURNAL_STYLE):
         fig, ax = plt.subplots(figsize=(14.4, 9.8))
@@ -252,13 +288,13 @@ def draw_figure1() -> None:
         fig.subplots_adjust(left=0.006, right=0.994, top=0.994, bottom=0.006)
         save_figure(
             fig,
-            "图1_模型选择与北太天元实现框架",
+            output,
             "图1_模型选择与北太天元实现框架",
             "统计模型选择与北太天元实现的框架",
         )
 
 
-def draw_figure2() -> None:
+def draw_figure2(output: Path) -> None:
     """Figure 2: Within- and between-individual gestational week decomposition."""
     between = pd.read_csv(SOURCE / "figure_case_CQ1_v1.1_between_points.tsv", sep="\t")
     within = pd.read_csv(SOURCE / "figure_case_CQ1_v1.1_within_points.tsv", sep="\t")
@@ -268,6 +304,23 @@ def draw_figure2() -> None:
     within_curve = pd.read_csv(
         SOURCE / "figure_case_CQ1_v1.1_within_curve.tsv", sep="\t"
     )
+
+    beta = pd.read_csv(
+        SOURCE / "final_WB_M4_REML_fixed_effects.tsv", sep="\t", index_col="term"
+    )["estimate"]
+    # The displayed within slope is evaluated at zero deviation. Check that
+    # the two frozen curves and these annotations use the same coefficients.
+    between_fit = beta["Intercept"] + beta["Week_between"] * between_curve["W_between"]
+
+    def within_fit(w: pd.Series) -> pd.Series:
+        return beta["Week_within"] * w + beta["Week_within2"] * w**2
+
+    centered = within_fit(within_curve["W_within"]) - within_fit(within["Week_within"]).mean()
+    if not (
+        (between_fit - between_curve["WB_M4_adjusted_prediction_at_centered_BMI_0"]).abs().le(1e-6).all()
+        and (centered - within_curve["WB_M4_centered_adjusted_prediction"]).abs().le(1e-6).all()
+    ):
+        raise ValueError("图 2 的固定效应与曲线不一致，请检查 source_data 中的配套数据。")
 
     style = {
         **JOURNAL_STYLE,
@@ -331,7 +384,7 @@ def draw_figure2() -> None:
         ax.text(
             0.52,
             0.84,
-            r"$\mathit{\beta}_{\mathit{B}} = \mathrm{-0.407}$",
+            r"$\mathit{\beta}_{\mathit{B}} = \mathrm{%+.3f}$" % beta["Week_between"],
             transform=ax.transAxes,
             va="top",
             ha="center",
@@ -390,7 +443,7 @@ def draw_figure2() -> None:
         ax.text(
             0.50,
             0.84,
-            r"$\mathit{\beta}_{\mathit{W}} = \mathrm{+0.363}$",
+            r"$\mathit{\beta}_{\mathit{W}} = \mathrm{%+.3f}$" % beta["Week_within"],
             transform=ax.transAxes,
             va="top",
             ha="center",
@@ -407,7 +460,7 @@ def draw_figure2() -> None:
 
         save_figure(
             fig,
-            "图2_2025C题孕周效应个体内_个体间分解",
+            output,
             "图2_2025C题孕周效应个体内_个体间分解",
             "2025年C题第一问中孕周效应的个体内与个体间分解",
         )
@@ -520,7 +573,7 @@ def format_performance_axes(ax: plt.Axes) -> None:
     ax.xaxis.set_minor_formatter(NullFormatter())
 
 
-def draw_figure3() -> None:
+def draw_figure3(output: Path) -> None:
     """Figure 3: Multi-scale K-means runtime comparison (no redundant title)."""
     summary, speedup = load_kmeans_summary()
     order = [
@@ -555,7 +608,7 @@ def draw_figure3() -> None:
         ax.set_xticks([3000, 30000, 120000], ["3 000", "30 000", "120 000"])
         ax.set_xlabel(
             r"样本量 $\mathit{n}$（二维，$\mathit{K}\mathrm{=4}$，固定 $\mathrm{5}$ 组初始中心）",
-            fontfamily="SimSun",
+            fontfamily=JOURNAL_STYLE["font.family"][1],
         )
         ax.set_ylabel("单次运行时间/s（双对数尺度）")
         ax.margins(x=0.065)
@@ -590,7 +643,7 @@ def draw_figure3() -> None:
             ha="left",
             va="center",
             fontsize=8.6,
-            fontfamily="SimSun",
+            fontfamily=JOURNAL_STYLE["font.family"][1],
             color="#8C2D1B",
             linespacing=1.35,
             arrowprops={
@@ -613,13 +666,13 @@ def draw_figure3() -> None:
         fig.subplots_adjust(left=0.125, right=0.98, bottom=0.14, top=0.97)
         save_figure(
             fig,
-            "图3_KMeans多尺度运行时间",
+            output,
             "图3_KMeans多尺度运行时间",
             "相同输入与初始化下的 K-means 多尺度重复计时",
         )
 
 
-def draw_figure4() -> None:
+def draw_figure4(output: Path) -> None:
     """Figure 4: Multi-scale distance correlation runtime & complexity comparison."""
     summary, speedup = load_dcor_summary()
     order = [
@@ -663,7 +716,7 @@ def draw_figure4() -> None:
         ax.set_xticks([500, 1000, 2500], ["500", "1 000", "2 500"])
         ax.set_xlabel(
             r"样本量 $\mathit{n}$（同一非线性模拟数据）",
-            fontfamily="SimSun",
+            fontfamily=JOURNAL_STYLE["font.family"][1],
         )
         ax.set_ylabel("单次运行时间/s（双对数尺度）")
         ax.margins(x=0.065)
@@ -699,7 +752,7 @@ def draw_figure4() -> None:
             ha="left",
             va="center",
             fontsize=8.6,
-            fontfamily="SimSun",
+            fontfamily=JOURNAL_STYLE["font.family"][1],
             color="#1E605E",
             linespacing=1.35,
             arrowprops={
@@ -722,18 +775,33 @@ def draw_figure4() -> None:
         fig.subplots_adjust(left=0.125, right=0.98, bottom=0.14, top=0.97)
         save_figure(
             fig,
-            "图4_距离相关多尺度运行时间",
+            output,
             "图4_距离相关多尺度运行时间",
             "距离相关不同算法的多尺度运行时间与复杂度对照",
         )
 
 
 def main() -> None:
-    draw_figure1()
-    draw_figure2()
-    draw_figure3()
-    draw_figure4()
-    print(f"Revised vector & 600 dpi figures exported to: {EXPORT_ROOT}")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT, help="重绘文件目录")
+    parser.add_argument("--font", type=Path, help="本机中文字体路径，例如 SimSun 或思源宋体")
+    args = parser.parse_args()
+    output = args.output_dir.expanduser().resolve()
+    for archive in (SOURCE, S4_ROOT / "exported_figures"):
+        if output.is_relative_to(archive.resolve()):
+            parser.error("不能写入归档图片或源数据目录，请指定其他 --output-dir。")
+    try:
+        configure_fonts(args.font)
+        output.mkdir(parents=True, exist_ok=True)
+        with warnings.catch_warnings():
+            warnings.filterwarnings("error", message=r"Glyph .* missing from .*")
+            for draw in (draw_figure1, draw_figure2, draw_figure3, draw_figure4):
+                draw(output)
+    except UserWarning as exc:
+        parser.error(f"所选字体存在缺字，请使用 --font 更换字体。{exc}")
+    except (OSError, RuntimeError, ValueError) as exc:
+        parser.error(str(exc))
+    print(f"Revised vector & 600 dpi figures exported to: {output}")
 
 
 if __name__ == "__main__":

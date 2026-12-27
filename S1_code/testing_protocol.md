@@ -1,17 +1,13 @@
 # Testing protocol
 
-## Build and load check
+## Build and load checks
 
-1. Use the documented SDK API 3.9 include/library paths and MSVC 19.44 settings.
-2. Run the aggregate or per-group build scripts.
-3. Load the resulting `.bexw64` file in Baltamatica 2025.0.0 before running the corresponding numerical test.
+Follow the [Windows instructions](README.md) to prepare a working copy. The [build driver](c_bex_sources/Baltamatica_C_BEX_Toolbox/build_all.cmd) runs the per-group scripts in their own directories. The [test driver](c_bex_sources/Baltamatica_C_BEX_Toolbox/test_all.cmd) calls `%BALTAMATICA_HOME%\lib\baltamaticaCLI.exe -nodesktop -m smoke_test.m` in each directory. Check both the exit code and the ten distinct `SMOKE_PASS` markers, numbered 01 through 10.
 
 ## Representative numerical checks
 
-The distributed test scripts cover ten task groups: centroid clustering, density/message clustering, GMM, correlation, NMF, KNN, Lasso, Isomap graph construction, spectral similarity, and resampling. Fixed small inputs are used to assert principal outputs such as labels, coefficients, objective values, dimensions, index ranges, and deterministic repeatability where applicable.
+Each [task directory](c_bex_sources/Baltamatica_C_BEX_Toolbox/) contains the executable assertions in its own `smoke_test.m`. Examples include the K-means objective, DBSCAN cluster count, GMM mixture weights, correlation on identical vectors, NMF reconstruction error, KNN predictions, Lasso coefficient bounds, an Isomap geodesic distance, Laplacian symmetry and resampling index bounds. These small cases test selected numerical behavior. The [performance experiments](../S3_benchmarks/README.md) have separate inputs and comparison criteria.
 
-The retained aggregate log records ten `SMOKE_PASS` markers. It also records that the restricted execution context could not create a user AppData log; BEX loading and the numerical assertions still completed. This environment message is preserved for traceability and is not interpreted as an algorithm result.
+The [archived log](test_logs/toolbox_smoke_test.log) records ten successful groups in the original Windows environment. The runtime also reported that it could not open an AppData log there. That warning was retained for traceability. New checks must inspect their own process status and output.
 
-## Interface checks
-
-Each production-facing wrapper should validate input/output count, type, dimensions, non-emptiness where required, finite values, and parameter ranges before dereferencing data. Allocation failures and every early-exit cleanup path require separate review. The minimal manuscript example demonstrates only input/output count, real-double type and non-empty input by using the official `bxGetNumberOfElements` API.
+See [known limitations](known_limitations.md) for checks outside this protocol.

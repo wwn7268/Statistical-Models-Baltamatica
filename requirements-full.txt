@@ -1,0 +1,17 @@
+# Reference Python environment (3.11 or 3.12). Includes the default checks.
+-r requirements.txt
+# The reference Windows versions are recorded in S5. Use a newer
+# NumPy/Numba pair on macOS to avoid spurious Accelerate matmul warnings.
+numpy==2.2.6; sys_platform != "darwin"
+numpy==2.4.6; sys_platform == "darwin"
+pandas==2.3.3
+scipy==1.16.3
+scikit-learn==1.8.0
+statsmodels==0.14.6
+dcor==0.7
+numba==0.61.2; sys_platform != "darwin"
+numba==0.65.1; sys_platform == "darwin"
+psutil==7.2.2
+threadpoolctl==3.6.0
+matplotlib==3.10.9
+openpyxl==3.1.5

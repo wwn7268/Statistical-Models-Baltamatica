@@ -1,0 +1,4 @@
+# Offline checks and fresh fits in reproduce.py. Python 3.11+ recommended.
+numpy>=1.26,<3
+pandas>=2.1,<4
+scipy>=1.12,<2

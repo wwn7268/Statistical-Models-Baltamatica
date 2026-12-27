@@ -9,7 +9,7 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent / "source_data"
-OUTPUT = HERE.parent / "exported_figures"
+OUTPUT = HERE.parent.parent / "reproduction_output" / "legacy_figures"
 
 
 def main() -> None:

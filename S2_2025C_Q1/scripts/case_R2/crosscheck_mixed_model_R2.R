@@ -1,20 +1,18 @@
 options(stringsAsFactors = FALSE)
 suppressPackageStartupMessages(library(nlme))
 
-args_all <- commandArgs(trailingOnly = FALSE)
-file_arg <- grep("^--file=", args_all, value = TRUE)
-if (length(file_arg) != 1) {
-  stop("Cannot locate the running R script.")
+file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+if (length(file_arg) != 1L) stop("Run this script with Rscript.")
+script_file <- normalizePath(gsub("~+~", " ", sub("^--file=", "", file_arg), fixed = TRUE), winslash = "/")
+root <- dirname(dirname(dirname(script_file)))
+data_file <- file.path(root, "deidentified_data", "analysis_draw_level_deidentified.tsv")
+result_dir <- Sys.getenv("V5_CHECK_DIR", unset = file.path(dirname(root), "reproduction_output", "crosschecks"))
+dir.create(result_dir, showWarnings = FALSE, recursive = TRUE)
+if (startsWith(paste0(normalizePath(result_dir, winslash = "/"), "/"), paste0(root, "/"))) {
+  stop("Choose an output directory outside S2_2025C_Q1.")
 }
-script_file <- normalizePath(sub("^--file=", "", file_arg), winslash = "/")
-script_dir <- dirname(script_file)
-out_dir <- dirname(script_dir)
-project_dir <- dirname(out_dir)
-a1_dir <- file.path(project_dir, "A1_refinement")
-data_file <- file.path(a1_dir, "data", "within_between_variables.csv")
-output_file <- file.path(out_dir, "source_data", "mixed_model_R2_r_crosscheck.tsv")
-
-d <- read.csv(data_file, check.names = FALSE)
+d <- read.delim(data_file, check.names = FALSE, fileEncoding = "UTF-8-BOM")
+stopifnot(nrow(d) == 1020L, length(unique(d$patient_id)) == 267L)
 d$patient_factor <- factor(d$patient_id)
 
 control <- lmeControl(
@@ -23,7 +21,7 @@ control <- lmeControl(
   msMaxIter = 2000,
   tolerance = 1e-9,
   msVerbose = FALSE,
-  returnObject = TRUE
+  returnObject = FALSE
 )
 fixed_formula <- Y ~ Week_within + I(Week_within^2) + Week_between + BMI_c
 
@@ -81,7 +79,11 @@ result <- data.frame(
   check.names = FALSE
 )
 
-dir.create(dirname(output_file), recursive = TRUE, showWarnings = FALSE)
+output_file <- file.path(result_dir, "mixed_model_R2_r_crosscheck.tsv")
+ref <- read.delim(file.path(root, "results", "mixed_model_R2_comparison.tsv"))
+stopifnot(identical(result$model, ref$model),
+          max(abs(result$marginal_R2 - ref$marginal_R2)) < 1e-4,
+          max(abs(result$conditional_R2 - ref$conditional_R2)) < 1e-4)
 write.table(
   result,
   output_file,

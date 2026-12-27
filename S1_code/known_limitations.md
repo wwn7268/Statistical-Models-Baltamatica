@@ -11,4 +11,4 @@ Not comprehensively covered in the retained test set:
 - Linux or another SDK major version;
 - multi-threading, GPU execution, ABI drift and all downstream deployment configurations.
 
-Algorithm-specific limitations and complexity are listed in S6. Binaries should be rebuilt and retested for a changed compiler, SDK, operating system or architecture.
+Algorithm-specific limitations and complexity are listed in the [S6 function manifest](../S6_documentation/function_manifest.tsv). Binaries should be rebuilt and retested for a changed compiler, SDK, operating system or architecture.

@@ -1,3 +1,3 @@
 # Windows x64 binaries
 
-These 18 `.bexw64` files are the binaries used in the reported Windows x64 experiments. To run the smoke tests without rebuilding, copy each module's binary files into the matching module directory under `S1_code/c_bex_sources/Baltamatica_C_BEX_Toolbox`. The binaries require Baltamatica 2025.0.0 for Windows x64 and are not a substitute for the vendor SDK or runtime.
+This directory contains the 18 precompiled C-BEX modules for Baltamatica 2025.0.0 on Windows x64 (SDK API 3.9). Follow the [S1 instructions](../README.md) to copy each group into its matching directory in a fresh [source tree](../c_bex_sources/Baltamatica_C_BEX_Toolbox/), then run [test_all.cmd](../c_bex_sources/Baltamatica_C_BEX_Toolbox/test_all.cmd) in that working copy. The runtime must be available at `%BALTAMATICA_HOME%\lib\baltamaticaCLI.exe`. Rebuild and retest if the platform or SDK changes.

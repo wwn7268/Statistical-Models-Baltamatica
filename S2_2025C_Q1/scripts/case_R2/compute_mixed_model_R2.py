@@ -7,6 +7,8 @@ refitted R/nlme result is read only for numerical cross-checking.
 
 from __future__ import annotations
 
+import os
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -14,12 +16,10 @@ import pandas as pd
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-OUT_DIR = SCRIPT_DIR.parent
-PROJECT_DIR = OUT_DIR.parent
-A1_DIR = PROJECT_DIR / "A1_refinement"
-SOURCE_DIR = OUT_DIR / "source_data"
-
-DATA_PATH = A1_DIR / "data" / "within_between_variables.tsv"
+A1_DIR = SCRIPT_DIR.parents[1]
+OUT_DIR = Path(os.environ.get("V5_CHECK_DIR", A1_DIR.parent / "reproduction_output" / "crosschecks"))
+SOURCE_DIR = OUT_DIR
+DATA_PATH = A1_DIR / "deidentified_data" / "analysis_draw_level_deidentified.tsv"
 FIXED_PATH = A1_DIR / "results" / "ML_REML_fixed_effects.tsv"
 VARIANCE_PATH = A1_DIR / "results" / "ML_REML_comparison.tsv"
 M4_G_PATH = A1_DIR / "results" / "final_REML_random_covariance.csv"
@@ -31,7 +31,6 @@ MODEL_LABELS = {
     "WB_M4_RS_WB2": "WB-M4 random intercept + within slope",
 }
 FIXED_TERMS = ["Intercept", "Week_within", "Week_within2", "Week_between", "BMI_c"]
-ORDINARY_R2 = 0.0465
 
 
 def mean_random_variance(z: np.ndarray, covariance: np.ndarray) -> float:
@@ -52,6 +51,9 @@ def load_fixed_effects(table: pd.DataFrame, model: str) -> np.ndarray:
 
 
 def main() -> None:
+    if OUT_DIR.resolve().is_relative_to(A1_DIR):
+        raise ValueError("Choose an output directory outside S2_2025C_Q1.")
+    subprocess.run(["Rscript", "--vanilla", str(SCRIPT_DIR / "crosscheck_mixed_model_R2.R")], check=True)
     SOURCE_DIR.mkdir(parents=True, exist_ok=True)
     d = pd.read_csv(DATA_PATH, sep="\t")
     fixed = pd.read_csv(FIXED_PATH, sep="\t")
@@ -69,11 +71,15 @@ def main() -> None:
             d["BMI_c"].to_numpy(dtype=float),
         ]
     )
+    baseline = np.column_stack([np.ones(len(d)), d.Week, d.BMI])
+    y = d.Y.to_numpy()
+    residuals = y - np.einsum('ij,j->i', baseline, np.linalg.lstsq(baseline, y, rcond=None)[0])
+    ordinary_r2 = 1 - (residuals @ residuals) / np.sum((y - y.mean()) ** 2)
     results = []
     component_rows = []
     for model in MODEL_LABELS:
         beta = load_fixed_effects(fixed, model)
-        fixed_prediction = x @ beta
+        fixed_prediction = np.einsum('ij,j->i', x, beta)
         fixed_variance = float(np.var(fixed_prediction, ddof=1))
         stats = variance.loc[
             (variance["model"] == model) & (variance["fit_method"] == "REML")
@@ -100,14 +106,14 @@ def main() -> None:
         r_marginal = float(r_row["marginal_R2"])
         r_conditional = float(r_row["conditional_R2"])
         max_difference = max(abs(marginal_r2 - r_marginal), abs(conditional_r2 - r_conditional))
-        if max_difference > 1e-4:
+        if not np.isfinite(max_difference) or max_difference > 1e-4:
             raise ValueError(f"R/nlme R2 cross-check failed for {model}: {max_difference:.3g}")
 
         results.append(
             {
                 "model": model,
                 "model_label": MODEL_LABELS[model],
-                "ordinary_R2": ORDINARY_R2,
+                "ordinary_R2": ordinary_r2,
                 "marginal_R2": marginal_r2,
                 "conditional_R2": conditional_r2,
                 "fixed_effect_variance": fixed_variance,

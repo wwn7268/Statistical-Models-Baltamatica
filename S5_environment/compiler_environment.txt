@@ -1,5 +1,9 @@
 Toolchain: Microsoft Visual Studio Build Tools 2022, version 17.14.9
 Compiler: Microsoft C/C++ Optimizing Compiler 19.44.35213 for x64
 C-BEX flags: /O2 /std:c11
-C++ BEX flags: /O2 /EHsc
+C++ K-means: the original development command explicitly passed /EHsc.
+The earlier environment note listed /O2 /EHsc. No retained compiler transcript
+establishes the full effective flags of the timed C++ binary. To compare builds,
+use S3_benchmarks/scripts/build_kmeans_cpp_bex.cmd with and without /O2,
+saving separate build logs and results.
 Build target: Windows x64 .bexw64
