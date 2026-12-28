@@ -18,6 +18,7 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm, patheffects
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 from matplotlib.ticker import NullFormatter
+import numpy as np
 import pandas as pd
 
 
@@ -294,8 +295,8 @@ def draw_figure1(output: Path) -> None:
         )
 
 
-def draw_figure2(output: Path) -> None:
-    """Figure 2: Within- and between-individual gestational week decomposition."""
+def figure2_sources():
+    """Read and verify the observations, fixed effects and pointwise bands without drawing."""
     between = pd.read_csv(SOURCE / "figure_case_CQ1_v1.1_between_points.tsv", sep="\t")
     within = pd.read_csv(SOURCE / "figure_case_CQ1_v1.1_within_points.tsv", sep="\t")
     between_curve = pd.read_csv(
@@ -316,11 +317,34 @@ def draw_figure2(output: Path) -> None:
         return beta["Week_within"] * w + beta["Week_within2"] * w**2
 
     centered = within_fit(within_curve["W_within"]) - within_fit(within["Week_within"]).mean()
+    # Pointwise Wald bands for fixed-effect contrasts; Table 6 instead uses t(1015).
+    covariance = pd.read_csv(SOURCE / "final_WB_M4_REML_fixed_covariance.csv", index_col=0)
+    covariance = covariance.loc[beta.index, beta.index].to_numpy()
+    for data, mean, variable in ((between_curve, between_fit, "W_between"),
+                                 (within_curve, centered, "W_within")):
+        x = data[variable].to_numpy()
+        design = np.zeros((len(x), len(beta)))
+        if variable == "W_between":
+            design[:, 0], design[:, 3] = 1, x
+        else:
+            w = within["Week_within"]
+            design[:, 1] = x - w.mean()
+            design[:, 2] = x**2 - (w**2).mean()
+        margin = 1.96 * np.sqrt(((design @ covariance) * design).sum(axis=1))
+        np.testing.assert_allclose(data[["CI95_lower", "CI95_upper"]],
+                                   np.column_stack([mean - margin, mean + margin]),
+                                   rtol=0, atol=1e-6, err_msg=variable)
     if not (
         (between_fit - between_curve["WB_M4_adjusted_prediction_at_centered_BMI_0"]).abs().le(1e-6).all()
         and (centered - within_curve["WB_M4_centered_adjusted_prediction"]).abs().le(1e-6).all()
     ):
         raise ValueError("图 2 的固定效应与曲线不一致，请检查 source_data 中的配套数据。")
+    return between, within, between_curve, within_curve, beta
+
+
+def draw_figure2(output: Path) -> None:
+    """Figure 2: Within- and between-individual gestational week decomposition."""
+    between, within, between_curve, within_curve, beta = figure2_sources()
 
     style = {
         **JOURNAL_STYLE,

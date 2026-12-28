@@ -76,11 +76,11 @@ def check_partition(x, labels, reference):
 def check_two_tasks(folder):
     lasso = record(folder / "lasso_python_result.json")
     db = record(folder / "dbscan_python_result.json")
-    objective = load(RAW / "lasso_bex_result.csv")[81]
+    objective = load(folder / "lasso_bex_result.csv")[81]
     require(abs(objective - 0.829088114953) < 1e-10 and
             abs(objective - lasso["objective"]) < 1e-10 and
             lasso["max_abs_beta_difference_vs_bex"] < 1e-8, "Lasso agreement")
-    labels = load(RAW / "dbscan_bex_labels.csv")
+    labels = load(folder / "dbscan_bex_labels.csv")
     require(len(labels) == 6000 and (labels == 0).sum() == db["noise_count"] == 304 and
             len(np.unique(labels[labels > 0])) == db["cluster_count"] == 2 and
             db["adjusted_rand_vs_bex"] == 1, "DBSCAN agreement")
@@ -149,6 +149,16 @@ def archived(out):
         "dbscan_bex_process_tree_mib": rss, "dbscan_python_process_mib": db["incremental_peak_mb"],
     }
     require(checks["formal_trials"] == 2309, "number of trials")
+    v5 = record(SUMMARY / "key_results_v5.json")
+    frozen = pd.DataFrame(v5["table7"]).set_index(keys)
+    require(frozen.index.equals(table.index) and frozen.scale.equals(table.scale), "V5 summary labels")
+    np.testing.assert_allclose(frozen[["trials", *TIMES]], table[["trials", *TIMES]],
+                               rtol=0, atol=1e-12)
+    for name, row in v5["dcor_at_n2500"].items():
+        require(row["trials"] == dc.at[(name, 2500), "trials"], f"{name} trials")
+        np.testing.assert_allclose([row["mean_seconds"], row["coefficient"]],
+                                   [dc.at[(name, 2500), "mean_seconds"], values[name]],
+                                   rtol=0, atol=1e-12)
     out.mkdir(parents=True, exist_ok=True)
     table.to_csv(out / "table7_recomputed.csv", encoding="utf-8-sig")
     (out / "archive_checks.json").write_text(json.dumps(checks, indent=2, ensure_ascii=False)
@@ -158,14 +168,22 @@ def archived(out):
     return x, ref
 
 
+def trial_directory(engine):
+    # On Windows the parent must also use long paths when it removes JIT cache files.
+    root = Path(tempfile.gettempdir())
+    if engine == "python" and os.name == "nt" and root.drive.endswith(":"):
+        root = Path("\\\\?\\" + str(root.resolve()))
+    return tempfile.TemporaryDirectory(dir=root)
+
+
 def rerun(engine, target, x, ref):
     """Run archived drivers on copies. Leave both frozen inputs and paper results untouched."""
     env = os.environ.copy()
     for cap in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS", "NUMBA_NUM_THREADS",
                 "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS"):
         env[cap] = "1"
-    with tempfile.TemporaryDirectory() as tmp:
-        work = Path(tmp)
+    with trial_directory(engine) as tmp:
+        work = Path(tmp.removeprefix("\\\\?\\") if os.name == "nt" else tmp)
         for path in SCRIPTS.iterdir():
             if path.suffix in {".py", ".R"} or path.name in {
                 "kmeans_overlap_120k.csv", "kmeans_common_initial_centers.csv",

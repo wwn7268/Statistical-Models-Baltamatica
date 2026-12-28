@@ -7,4 +7,11 @@ psutil 7.2.2
 pandas 2.3.3
 matplotlib 3.10.9
 
+The list above refers to the computation environment, not final V5 typesetting.
+All four manuscript PNGs record Matplotlib 3.11.0. The matching local rerender
+used Python 3.13.3 and the standalone pins in S4_figures/requirements-print.txt.
+The 2026-12-28 computation rerun used Numba 0.65.1, now pinned on Windows
+in requirements-full.txt (previously 0.61.2). The original timed Numba
+version is not documented.
+
 Case-study cross-check (S2): statsmodels 0.14.6

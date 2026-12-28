@@ -28,10 +28,22 @@ Each method is warmed once at 3,000 rows. The custom script, C and C++ paths sto
 
 Each implementation uses the same nonlinear input (generation seed 20260725) and five warmups. R batches 50/20/5 calls for energy, 30/10/2 for the native matrix method and 2/1/1 for byte-code loops at the three scales. The streaming C-BEX implementation uses quadratic time and linear auxiliary space. Python dcor uses the one-dimensional AVL algorithm.
 
-At 2,500 rows, all seven implementations yield 0.465203207172 to 12 decimals. Relative to the mean coefficient produced by Python dcor, the C-BEX absolute difference is 3.55 × 10⁻¹⁵. The maximum absolute difference across all seven methods is 4.11 × 10⁻¹⁴ (R native matrix operations). The latter is the overall maximum reported in the paper. The [Table 7 source](summarized_results/table7_source_data_v2.3.csv) lists the C-BEX-specific difference.
+At 2,500 rows, all seven implementations yield 0.465203207172 to 12 decimals. Relative to the mean coefficient produced by Python dcor, the C-BEX absolute difference is 3.55 × 10⁻¹⁵. The maximum absolute difference across all seven methods is 4.11 × 10⁻¹⁴ (R native matrix operations). The [Table 7 source](summarized_results/table7_source_data_v2.3.csv) distinguishes both differences.
 
 ## Lasso and DBSCAN
 
 The generator uses seed 20260726. Each method receives five warmups. Lasso uses 25,000 observations, 80 predictors, lambda 0.05 and a single regularization value. The comparison checks the objective and coefficient differences. DBSCAN uses 6,000 two-dimensional observations, epsilon 0.08 and 10 minimum points. It checks clusters, noise counts and ARI.
 
 Both memory samplers poll at a nominal 2 ms interval after data loading. The [BEX monitor](scripts/run_bex_with_peak_memory.py) sums the launcher and recursive child processes. The [Python monitor](scripts/benchmark_dbscan_python.py) measures the current process. Incremental peak RSS is the peak minus baseline in MiB. The archived DBSCAN values are 1.46 MiB and 9.30 MiB respectively. These measurements include runtime effects and should not be interpreted as isolated algorithm memory requirements.
+
+## V5 precision and scope
+
+The paper's two distance-correlation differences use group means from the merged
+`distance_correlation_multiscale_all_raw.csv`, parsed with round-trip precision.
+Reading each engine's original CSV directly can change the last binary digit:
+at n=2500 the first reported coefficients give about 4.12e-14 across methods
+and 3.50e-15 for C-BEX alone. All seven values still agree at 12 decimals.
+For K-means recompute SSE from X and labels, not the low-precision text of the
+Baltamatica timing log. The R batch sizes above are not additional observations.
+The recorded repetitions are 3–500 across all configurations; the 12 rows
+selected for Table 7 alone span 5–150. Host-specific timings are not tests.

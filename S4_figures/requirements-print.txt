@@ -1,0 +1,5 @@
+# Standalone figure environment on Windows with Python 3.13.3 (not the timing environment).
+matplotlib==3.11.0
+numpy==2.4.4
+pandas==3.0.3
+pillow==12.2.0

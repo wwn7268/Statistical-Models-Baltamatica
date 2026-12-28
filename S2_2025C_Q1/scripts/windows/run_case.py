@@ -5,6 +5,7 @@ import math
 import os
 from pathlib import Path
 import shutil
+from statistics import stdev
 import subprocess
 import sys
 import tempfile
@@ -23,6 +24,7 @@ RAW_STEPS = (
 )
 MODEL_STEPS = (
     (REGRESSION, "run_ols_models.m", "OLS_MODELS_PASS"),
+    (ANALYSIS, "check_interaction.m", "INTERACTION_TEST_PASS"),
     (ANALYSIS, "fit_wb_models_ml.m", "WB_MODELS_ML_PASS"),
     (ANALYSIS, "fit_final_ml_reml.m", "FINAL_ML_REML_PASS"),
     (ANALYSIS, "fit_logit_sensitivity.m", "LOGIT_SENSITIVITY_PASS"),
@@ -137,6 +139,12 @@ def verify_results(output):
     if not any(r["model"] == "M1_OLS_linear" and
                math.isclose(float(r["R2"]), 0.0465, abs_tol=5e-5) for r in ols):
         raise ValueError("Unexpected M1 R-squared.")
+    interactions = {r["model"]: float(r["p_value"])
+                    for r in read(output / "interaction_sensitivity.tsv")}
+    for model, target in (("M2_plus_random_intercept", 0.037951),
+                          ("historical_M3_plus_interaction", 0.150963)):
+        if not math.isclose(interactions[model], target, abs_tol=0.0001):
+            raise ValueError(f"Check interaction sensitivity: {model}")
     for filename, count in [("within_between_model_comparison.tsv", 6),
                             ("ML_REML_comparison.tsv", 4), ("logit_model_statistics.tsv", 3)]:
         fits = read(output / filename)
@@ -144,12 +152,30 @@ def verify_results(output):
             raise ValueError(f"Check model convergence in {filename}")
     compare(output, "ML_REML_comparison.tsv", ["model", "fit_method"], ["AIC", "BIC"], 0.05)
     compare(output, "ML_REML_fixed_effects.tsv", ["model", "fit_method", "term"],
-            ["estimate", "SE"], 0.0001)
+            ["estimate", "SE", "DF", "CI95_lower", "CI95_upper"], 0.0001)
+    final = [r for r in read(output / "ML_REML_fixed_effects.tsv")
+             if r["model"] == "WB_M4_RS_WB2" and r["fit_method"] == "REML"]
+    if len(final) != 5 or not all(float(r["DF"]) == 1015 and
+                                  0 <= float(r["p_value"]) < .001 for r in final):
+        raise ValueError("Check Table 6 residual degrees of freedom and two-sided tests.")
     compare(output, "group_cv_refined_fold_metrics.tsv", ["model", "fold"],
             ["test_records", "test_patients", "RMSE", "MAE"], 0.0005)
     compare(output, "group_cv_refined.tsv", ["model", "validation_scheme"],
             ["successful_folds", "pooled_RMSE", "pooled_MAE", "fold_RMSE_SD", "leakage_fraction"],
             0.0005)
+    compare(output, "record_random_cv_refined_fold_metrics.tsv", ["fold"],
+            ["test_records", "test_records_with_same_patient_in_training", "RMSE", "MAE"], 0.0005)
+    grouped = read(output / "group_cv_refined_fold_metrics.tsv")
+    rowwise = read(output / "record_random_cv_refined_fold_metrics.tsv")
+    summary = read(output / "group_cv_refined.tsv")
+    for r in summary:
+        folds = (rowwise if r["validation_scheme"] == "record_5fold_same_patient_BLUP" else
+                 [m for m in grouped if m["model"] == r["model"]])
+        if len(folds) != 5 or sum(float(m["test_records"]) for m in folds) != 1020:
+            raise ValueError("Incomplete out-of-fold results.")
+        # Pooled estimates come from the native predictions. SD is across folds, not records.
+        r["fold_MAE_SD"] = stdev(float(m["MAE"]) for m in folds)
+    write_csv(output / "cv_summary_v5.csv", summary)
 
 
 def main():

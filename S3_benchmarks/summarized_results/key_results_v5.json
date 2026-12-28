@@ -1,0 +1,157 @@
+{
+  "version": "V5",
+  "scope": "Published measurements, not fresh or preliminary timings. R v2.1.",
+  "source": "table7_source_data_v2.3.csv; kmeans_multiscale_summary.csv; distance_correlation_multiscale_summary.csv; lasso_dbscan_summary_v2.1.csv",
+  "checks": {
+    "formal_trials": 2309,
+    "kmeans_sse": 267519.4856420585,
+    "kmeans_all_partitions_equal": true,
+    "kmeans_script_over_c": 14.410296361340267,
+    "dcor_c_over_python": 4.497480023595272,
+    "dcor_max_abs_diff_vs_dcor": 4.113376306236205e-14,
+    "dcor_largest_diff_method": "R 原生矩阵",
+    "dcor_c_abs_diff_vs_dcor": 3.552713678800501e-15,
+    "lasso_objective": 0.8290881149532052,
+    "lasso_max_beta_difference": 7.084377529054109e-10,
+    "dbscan_clusters": 2,
+    "dbscan_noise": 304,
+    "dbscan_ari": 1,
+    "dbscan_bex_process_tree_mib": 1.45703125,
+    "dbscan_python_process_mib": 9.30078125
+  },
+  "table7": [
+    {
+      "experiment": "K-means",
+      "implementation": "Baltamatica .m",
+      "scale": "120000x2",
+      "trials": 5,
+      "mean_seconds": 15.130840000000001,
+      "std_seconds": 0.8561440287708596
+    },
+    {
+      "experiment": "K-means",
+      "implementation": "Baltamatica native kmeans",
+      "scale": "120000x2",
+      "trials": 5,
+      "mean_seconds": 21.07916,
+      "std_seconds": 1.1447896675809064
+    },
+    {
+      "experiment": "K-means",
+      "implementation": "C++ BEX",
+      "scale": "120000x2",
+      "trials": 5,
+      "mean_seconds": 1.567338,
+      "std_seconds": 0.03340644803028306
+    },
+    {
+      "experiment": "K-means",
+      "implementation": "C-BEX",
+      "scale": "120000x2",
+      "trials": 5,
+      "mean_seconds": 1.0500019999999999,
+      "std_seconds": 0.0427232585367737
+    },
+    {
+      "experiment": "K-means",
+      "implementation": "Python scikit-learn",
+      "scale": "120000x2",
+      "trials": 5,
+      "mean_seconds": 0.8623215999803506,
+      "std_seconds": 0.0621165944176323
+    },
+    {
+      "experiment": "K-means",
+      "implementation": "R stats::kmeans",
+      "scale": "120000x2",
+      "trials": 5,
+      "mean_seconds": 0.829,
+      "std_seconds": 0.007416198487095695
+    },
+    {
+      "experiment": "Distance correlation",
+      "implementation": "Python dcor",
+      "scale": "2500x2",
+      "trials": 150,
+      "mean_seconds": 0.0022710526664740825,
+      "std_seconds": 0.0002722305177812217
+    },
+    {
+      "experiment": "Distance correlation",
+      "implementation": "C-BEX",
+      "scale": "2500x2",
+      "trials": 100,
+      "mean_seconds": 0.010214013999999962,
+      "std_seconds": 0.0013075578938083823
+    },
+    {
+      "experiment": "Lasso",
+      "implementation": "Baltamatica C-BEX",
+      "scale": "25000x80",
+      "trials": 20,
+      "mean_seconds": 0.058445585,
+      "std_seconds": 0.0007921907048943787
+    },
+    {
+      "experiment": "Lasso",
+      "implementation": "Python scikit-learn",
+      "scale": "25000x80",
+      "trials": 20,
+      "mean_seconds": 0.027296230001957154,
+      "std_seconds": 0.0016931625548213768
+    },
+    {
+      "experiment": "DBSCAN",
+      "implementation": "Baltamatica C-BEX",
+      "scale": "6000x2",
+      "trials": 20,
+      "mean_seconds": 0.100694345,
+      "std_seconds": 0.004266024658116488
+    },
+    {
+      "experiment": "DBSCAN",
+      "implementation": "Python scikit-learn kd-tree",
+      "scale": "6000x2",
+      "trials": 20,
+      "mean_seconds": 0.024771319996216335,
+      "std_seconds": 0.0012220959752632654
+    }
+  ],
+  "dcor_at_n2500": {
+    "纯 C-BEX": {
+      "trials": 100,
+      "mean_seconds": 0.010214013999999962,
+      "coefficient": 0.4652032071717773
+    },
+    "Python dcor（AVL+Numba）": {
+      "trials": 150,
+      "mean_seconds": 0.0022710526664740825,
+      "coefficient": 0.4652032071717809
+    },
+    "Python NumPy/SciPy": {
+      "trials": 15,
+      "mean_seconds": 0.12279642665525894,
+      "coefficient": 0.46520320717177427
+    },
+    "纯 Python 循环": {
+      "trials": 3,
+      "mean_seconds": 1.2901031666551717,
+      "coefficient": 0.4652032071717773
+    },
+    "R energy::dcor": {
+      "trials": 8,
+      "mean_seconds": 0.332,
+      "coefficient": 0.465203207171821
+    },
+    "R 原生矩阵": {
+      "trials": 8,
+      "mean_seconds": 0.43812500000000126,
+      "coefficient": 0.465203207171822
+    },
+    "纯 R 字节码循环": {
+      "trials": 3,
+      "mean_seconds": 1.51,
+      "coefficient": 0.465203207171778
+    }
+  }
+}

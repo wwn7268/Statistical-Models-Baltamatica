@@ -56,6 +56,8 @@ python reproduce.py --python --r --figures
 
 ## 论文与文件索引
 
+在原生 Windows 环境复核 V5，可按顺序执行 [S2 原始工作簿模式](S2_2025C_Q1/WINDOWS.md) 和 [S3 从源码重测](S3_benchmarks/README.md)。前者输出包含折间 MAE 标准差的 `cv_summary_v5.csv`，后者重编扩展、核对模拟输入并分别列出本机与论文计时。图件的精确重绘环境与性能测试环境不同，见 [S4](S4_figures/README.md)。下文均以正式归档数据为论文数值依据。
+
 | 目录 | 主要内容 | 论文位置 |
 |---|---|---|
 | [S1　北太天元 C-BEX 工具箱](S1_code/README.md) | Windows x64 上构建和测试 10 类、18 个函数 | 第 5 节、表 4、附录 A |

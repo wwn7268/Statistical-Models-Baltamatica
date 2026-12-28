@@ -1,4 +1,4 @@
-"""Compute Nakagawa-Johnson R-squared from frozen A.1 REML outputs.
+"""Compute Nakagawa-Johnson R-squared from archived or fresh A.1 REML outputs.
 
 No model is selected or refitted here. The primary values use the Baltamatica
 fixed effects and variance components saved by Stage A.1. An independently
@@ -7,6 +7,7 @@ refitted R/nlme result is read only for numerical cross-checking.
 
 from __future__ import annotations
 
+import argparse
 import os
 import subprocess
 from pathlib import Path
@@ -20,9 +21,6 @@ A1_DIR = SCRIPT_DIR.parents[1]
 OUT_DIR = Path(os.environ.get("V5_CHECK_DIR", A1_DIR.parent / "reproduction_output" / "crosschecks"))
 SOURCE_DIR = OUT_DIR
 DATA_PATH = A1_DIR / "deidentified_data" / "analysis_draw_level_deidentified.tsv"
-FIXED_PATH = A1_DIR / "results" / "ML_REML_fixed_effects.tsv"
-VARIANCE_PATH = A1_DIR / "results" / "ML_REML_comparison.tsv"
-M4_G_PATH = A1_DIR / "results" / "final_REML_random_covariance.csv"
 R_CHECK_PATH = SOURCE_DIR / "mixed_model_R2_r_crosscheck.tsv"
 OUTPUT_PATH = OUT_DIR / "mixed_model_R2_comparison.tsv"
 
@@ -51,14 +49,21 @@ def load_fixed_effects(table: pd.DataFrame, model: str) -> np.ndarray:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native-results", type=Path, default=A1_DIR / "results",
+                        help="Result directory printed by run_case.py; defaults to the archive")
+    parser.add_argument("--r-check", type=Path,
+                        help="Reuse an independent R check on the same V5 data instead of refitting")
+    args = parser.parse_args()
     if OUT_DIR.resolve().is_relative_to(A1_DIR):
         raise ValueError("Choose an output directory outside S2_2025C_Q1.")
-    subprocess.run(["Rscript", "--vanilla", str(SCRIPT_DIR / "crosscheck_mixed_model_R2.R")], check=True)
+    if args.r_check is None:
+        subprocess.run(["Rscript", "--vanilla", str(SCRIPT_DIR / "crosscheck_mixed_model_R2.R")], check=True)
     SOURCE_DIR.mkdir(parents=True, exist_ok=True)
     d = pd.read_csv(DATA_PATH, sep="\t")
-    fixed = pd.read_csv(FIXED_PATH, sep="\t")
-    variance = pd.read_csv(VARIANCE_PATH, sep="\t")
-    r_check = pd.read_csv(R_CHECK_PATH, sep="\t")
+    fixed = pd.read_csv(args.native_results / "ML_REML_fixed_effects.tsv", sep="\t")
+    variance = pd.read_csv(args.native_results / "ML_REML_comparison.tsv", sep="\t")
+    r_check = pd.read_csv(args.r_check or R_CHECK_PATH, sep="\t")
     if len(d) != 1020 or d["patient_id"].nunique() != 267:
         raise ValueError("A.1 design data are not the frozen 1020 records from 267 women.")
 
@@ -85,14 +90,15 @@ def main() -> None:
             (variance["model"] == model) & (variance["fit_method"] == "REML")
         ]
         if len(stats) != 1:
-            raise ValueError(f"Expected one frozen REML variance row for {model}.")
+            raise ValueError(f"Expected one REML variance row for {model}.")
         stats = stats.iloc[0]
         residual_variance = float(stats["residual_variance"])
         if model == "WB_M3_RI_WB2":
             covariance = np.array([[float(stats["random_intercept_variance"])]])
             z = np.ones((len(d), 1))
         else:
-            covariance = pd.read_csv(M4_G_PATH, header=None).to_numpy(dtype=float)
+            covariance = pd.read_csv(args.native_results / "final_REML_random_covariance.csv",
+                                     header=None).to_numpy(dtype=float)
             z = np.column_stack([np.ones(len(d)), d["Week_within"].to_numpy(dtype=float)])
         random_variance = mean_random_variance(z, covariance)
         total_variance = fixed_variance + random_variance + residual_variance

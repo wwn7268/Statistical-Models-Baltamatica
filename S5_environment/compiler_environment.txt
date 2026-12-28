@@ -6,4 +6,9 @@ The earlier environment note listed /O2 /EHsc. No retained compiler transcript
 establishes the full effective flags of the timed C++ binary. To compare builds,
 use S3_benchmarks/scripts/build_kmeans_cpp_bex.cmd with and without /O2,
 saving separate build logs and results.
+
+2026-12-28 local rebuild: the SDK prepended /O2 to the actual cl.exe command
+even with CXXFLAGS=/EHsc. The .text bytes of that C++ DLL and of all 18 C DLLs
+matched the archived modules. This supports machine-code equivalence here;
+it does not establish the command line or causes of the historical time gap.
 Build target: Windows x64 .bexw64

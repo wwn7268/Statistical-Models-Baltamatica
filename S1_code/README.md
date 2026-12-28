@@ -2,6 +2,17 @@
 
 论文第 5 节、表 4 和附录 A 涉及 10 类任务、18 个 C 函数。[源码树](c_bex_sources/Baltamatica_C_BEX_Toolbox/)包含每组的 C 源码、编译入口和小数据测试。[函数清单](../S6_documentation/function_manifest.tsv)给出复杂度、主要输出、适用限制和源码路径。复算论文表 7 请使用 [S3](../S3_benchmarks/)，无需先编译工具箱。
 
+## 第 5.3 节最小入口示例
+
+[first_double.c](minimal_example/first_double.c) 对应正文示例，不计入附录的 18 个函数。配置好下文的编译环境后，在 `minimal_example` 的独立副本中放入 [build_bex.cmd](c_bex_sources/Baltamatica_C_BEX_Toolbox/build_bex.cmd)，在该副本的 PowerShell 执行：
+
+```powershell
+.\build_bex.cmd first_double.c
+& "$env:BALTAMATICA_HOME\lib\baltamaticaCLI.exe" -nodesktop -m check_first_double.m
+```
+
+看到 `FIRST_DOUBLE_PASS` 表示非空矩阵返回首元素 3.25，空数组输入被拒绝。
+
 ## 在新电脑上准备环境
 
 原实验使用 Windows 11 x64、北太天元 2025.0.0 和 SDK API 3.9。下列命令在 Windows PowerShell 中执行。启动时以仓库根目录为当前目录。

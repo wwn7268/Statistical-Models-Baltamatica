@@ -22,6 +22,17 @@ python S2_2025C_Q1/reproduce.py
 
 [案例解读](documentation/2025C题第一问_论文案例模块.md)列出模型、变量和关键结果。[表 5 的文字汇总](results/table_case_model_progression_v1.1.tsv)中，M2 是在 M1 基础上只增加孕周与 BMI 的交互项。WB-M3 使用随机截距，WB-M4 还加入个体内孕周的随机斜率，二者固定部分都包括个体内孕周的平方项。
 
+## 用本次北太天元结果计算表 5 的 R²
+
+表 5 的混合模型 R² 不是 ML 候选筛选表里的两列。Python 以北太天元的 REML 参数和公开设计表计算固定预测的样本方差与各记录随机效应方差的平均值，另以 R/nlme 重拟合核对。以下 PowerShell 示例将 `--native-results` 换成 [Windows 运行](WINDOWS.md)打印的本次目录。省略此参数时使用归档参数。
+
+```powershell
+$env:V5_CHECK_DIR = "reproduction_output\native-r2"
+python S2_2025C_Q1/scripts/case_R2/compute_mixed_model_R2.py --native-results "reproduction_output\windows\raw-xxxxxxxx"
+```
+
+已有同一份数据的独立 R 检验表时，可附加 `--r-check 路径/mixed_model_R2_r_crosscheck.tsv` 复用。汇总见 `mixed_model_R2_comparison.tsv`。目录中的逐行计算文件仅供本地核对。
+
 ## 数据处理与分组
 
 - [抽血层级数据](deidentified_data/analysis_draw_level_deidentified.tsv)中的 `patient_id` 是分析序号，`draw_id` 标记抽血，`Week` 以周为单位，`Y` 以百分数表示。5.2% 在模型中取 5.2，误差以百分点计。[数据字典](deidentified_data/data_dictionary.tsv)描述原始列和清洗变量，公开表仅保留建模需要的衍生字段。

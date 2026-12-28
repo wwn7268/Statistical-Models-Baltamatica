@@ -8,7 +8,12 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-os.environ.setdefault("NUMBA_CACHE_DIR", str(ROOT / ".numba_cache_multiscale"))
+cache = ROOT / ".numba_cache_multiscale"
+if os.name == "nt" and cache.drive.endswith(":"):
+    # dcor's generated cache names can exceed Win32 MAX_PATH even in a temporary directory.
+    os.environ.setdefault("NUMBA_CACHE_DIR", "\\\\?\\" + str(cache))
+else:
+    os.environ.setdefault("NUMBA_CACHE_DIR", str(cache))
 os.environ.setdefault("NUMBA_NUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")

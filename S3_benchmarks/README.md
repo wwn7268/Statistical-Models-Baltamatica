@@ -4,6 +4,8 @@
 
 ## 从逐次记录重建表 7
 
+[V5 正式数值摘要](summarized_results/key_results_v5.json)给出 12 行计时、七种距离相关实现与一致性指标。这里 R K-means（120,000 行）均值为 0.829 s，R energy（2,500 对）为 0.332 s；早期 v2.0 文件分别是 0.969 s 和 0.497 s。摘要只收录正式批次，不含本机新测时间。
+
 使用 Python 3.11、NumPy 和 pandas。此步骤可在 Windows、macOS 或 Linux 上离线运行，无需北太天元。
 
 ```bash
@@ -31,7 +33,20 @@ python S3_benchmarks/reproduce.py --r
 
 程序在临时目录中运行各驱动，完成数值核验后将新计时和结果分别保存到输出目录下的 `python/`、`r/`。再次运行会更新同名输出，保留多次测量请指定不同的输出目录。部分函数含 JIT 编译或多次循环，运行需要几分钟。
 
-## 在 Windows 上重测北太天元
+## 在 Windows 上从源码完整重测
+
+需要 VS 2022 C++ Build Tools、北太天元 2025.0.0、已配置的 `BALTAMATICA_HOME`、Python 扩展依赖和装有 energy 的 Rscript。请使用新的简短路径，避免编译器路径过长。以下命令在仓库根目录执行，第二行只用于再次检查同一批输出，无须重新计时。
+
+```powershell
+python S3_benchmarks/windows_benchmarks.py --output-dir C:\work\v5-bench
+python S3_benchmarks/windows_benchmarks.py --output-dir C:\work\v5-bench --summarize-only
+```
+
+程序从源码副本构建 18 个 C 模块及 C++ K-means，要求 10 组冒烟测试均通过。用 [北太天元脚本](scripts/rebuild_kmeans.m) 的种子 20260725 重新生成 12 万行输入，核对落盘精度下的数值；在该输入上使用 scikit-learn 的 K-means++（种子 2026 至 2030），核对 5 组初始中心。距离相关数据以 Python 标准库 `random.Random(20260725)` 生成 1,250 组共享响应的正负样本对，打乱后核对全部 2,500 行。通过后各实现使用相同的固定 CSV。Lasso 和 DBSCAN 仍由原脚本生成。
+
+逐项计时与内存日志写入工作目录。核验覆盖各规模的重复编号、聚类分区与 SSE、距离相关、Lasso 和 DBSCAN。新结果不回填归档。请查看 `local_checks.json`、`table7_local_vs_archive.csv` 和两个 `*_local_summary.csv`。分区与论文标签对齐比较；Lasso 和 DBSCAN 比较的是本次生成的两端结果。
+
+## 仅重测北太天元及配套实验
 
 需要 Windows x64、北太天元 2025.0.0、对应 SDK 及本机可用的 BEX 文件。以下 PowerShell 示例在独立副本内执行，先设置 `BALTAMATICA_HOME` 环境变量，指向包含 `lib\baltamaticaCLI.exe` 的安装目录。Lasso 和 DBSCAN 的比较脚本还要求上述 Python 环境与 Matplotlib。
 
@@ -61,4 +76,4 @@ C++ K-means 的原开发脚本显式传入 `/EHsc`，仓库早期构建说明曾
 
 ## 核对实验设置
 
-[实验协议](benchmark_protocol.md)列出各实现的预热方式、实际重复次数、误差基准和测量范围。早期预检文件名含 `v2.0` 的数据仅供追溯。表 7 使用正式的 R v2.1 结果，重建入口读取合并的逐次计时表。
+[实验协议](benchmark_protocol.md)列出各实现的预热方式、实际重复次数、误差基准和测量范围。表 7 使用正式的 R v2.1 结果，重建入口读取合并的逐次计时表。早期 `key_results_v2.0_non_r.json` 保留作预检记录，内含旧 R 计时和非正文的 Iris 任务，例如其 R K-means 结果为 0.969 s，正式值为 0.829 s。核对 V5 请用 [正式表 7](summarized_results/table7_source_data_v2.3.csv) 和重建生成的 `archive_checks.json`，不要混用不同批次的计时。

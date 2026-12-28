@@ -18,8 +18,10 @@ Rscript --vanilla -e "print(R.version.string); print(packageVersion('nlme')); pr
 
 ## 阅读第 6 节时需要区分的记录
 
-1. 正文概述中的 5–150 次没有覆盖所有规模。逐次记录中，距离相关最少为 3 次，最多为 500 次。比如 2,500 个样本时，C-BEX 用 100 次，Python dcor 用 150 次。逐项计数见[实验协议](../S3_benchmarks/benchmark_protocol.md)。
-2. 原 C++ K-means 开发命令显式传入 `/EHsc`，早期环境清单曾写作 `/O2 /EHsc`。归档日志不足以判定当时二进制的全部有效选项。现提供两种构建命令，单次计时比较无法分离编译选项与实现差异的影响。
+1. 表 7 的 12 行覆盖 5–150 次。图 4 全部规模的距离相关最少为 3 次，最多为 500 次。比如 2,500 个样本时，C-BEX 用 100 次，Python dcor 用 150 次。逐项计数见[实验协议](../S3_benchmarks/benchmark_protocol.md)。
+2. 原 C++ K-means 开发命令显式传入 `/EHsc`，而本机复编时北太天元调用的 `cl.exe` 命令已含 `/O2`。复编的 C++ 模块和 18 个 C 模块与归档版本的机器码段一致，但不能据此反推历史命令行。计时比较无法分离编译选项与实现差异的影响。
 3. 以 Python dcor 为参照时，距离相关的全方法最大绝对差为 4.11 × 10⁻¹⁴，单看 C-BEX 为 3.55 × 10⁻¹⁵。DBSCAN 增量峰值 RSS 以 2 ms 为目标采样间隔，BEX 端统计启动器及其子进程，Python 端统计当前进程。两个值都包含运行时开销。
 
 本机复测以数值等价为验收条件。重建表 7 时始终使用论文归档计时，具体方法见 [S3](../S3_benchmarks/README.md)。
+
+2026-12-28 复测使用 Windows 11（系统版本 10.0.26300）、Core Ultra 9 275HX 和 63.43 GiB 内存。原实验系统版本见 Windows_environment.txt。Windows 计算环境用 Python 3.11.15、Numba 0.65.1，成图用独立的 [S4 依赖](../S4_figures/requirements-print.txt)。原计时使用的 Numba 版本未记录。本次运行的 energy 1.7-12 提示该包在 R 4.5.3 下构建，R 4.5.1 实际运行成功。
